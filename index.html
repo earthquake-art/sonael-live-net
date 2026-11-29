@@ -419,6 +419,8 @@
                             <li>震度速報だけが届いて震源がまだ分からない間は、<b>前の地震の震源・M・深さを表示しない</b>ようにしました（「調査中」「震源地調査中」と表示）。</li>
                             <li><b>緊急地震速報の表示は、地震情報が入った時刻から3分で自動的に片付けます。</b>片付ける前は帯に「▸ 地震情報が届きました（まもなく片付けます・残り2分58秒）」と残り時間を毎秒表示し、片付けたあとはバッジが「片付け済」になって10分後に「なし」へ戻ります。地震情報が先に届いていて後から速報を受けた場合も、受けた時点から3分で片付けます。<b>サイトを開いたままでも、地震情報が入った時刻から3分で片付けます</b>（片付け予定は発表キーごとに管理するので、気象庁の発表一覧から状態を作り直されても時刻は変わりません）。<b>開いた時点で既に3分以上経っていた速報は出しません</b>。地震情報が届かない発表は片付けません（従来どおり最大30分）。</li>
                             <li>v6.2：気象庁XML・P2Pの電文・気象庁の発表一覧の<b>3経路のうち、最初に届いたもの</b>を表示します。</li>
+                            <li>WebSocketが電文を取りこぼしても最大15秒で追いつくようにしました（従来は最大60秒の待ち）。緊急地震速報の直後にも一度だけ地震情報を取りに行きます。</li>
+                            <li>一覧の先頭が変わったら、<b>最新の地震を見ているときだけ</b>新しい地震へ自動で切り替えます。過去の地震を見ている間は切り替えないので、見ていたものが飛ばされません。</li>
                         </ul>
                     </div>
                     <div class="bg-slate-900/40 p-4 rounded-lg border border-slate-700/60 shadow">
@@ -1455,7 +1457,7 @@
             //    （60秒ごとに取り直すため、成功の「更新」ログは1分に1回まで。
             //      失敗・初回・新着の発表は毎回出す＝知らせるべき情報を落とさない）
             const logNowMs = Date.now();
-            const quietSuccess = (jmaQuietLogAt && (logNowMs - jmaQuietLogAt) < 55 * 1000);
+            const quietSuccess = true;   // 定期取得の「成功・新規0件」はログに出さない（新着があるときだけ知らせる）
             if (failPages > 0 && okPages === 0) {
                 pushMonitorLog('気象庁へアクセス失敗（' + hhmmss + '）：発表一覧を取得できませんでした（同梱データで継続）');
             } else if (!okAll) {
@@ -1463,7 +1465,8 @@
             } else if (firstTime) {
                 pushMonitorLog('気象庁へアクセス（' + hhmmss + '）緊急地震速報の発表一覧を取得しました：同梱' + JMA_EEW_BASE_COUNT + '件・新規' + added + '件');
                 jmaQuietLogAt = logNowMs;
-            } else if (!quietSuccess || added > 0) {
+            } else if (added > 0) {
+                // 新しく発表があったときだけ知らせる
                 pushMonitorLog('気象庁へアクセス（' + hhmmss + '）発表一覧を更新：新規' + added + '件・同梱' + JMA_EEW_BASE_COUNT + '件');
                 jmaQuietLogAt = logNowMs;
             }
@@ -3018,7 +3021,11 @@
             combinedData = processedApiList.concat(historicalArchive);
             combinedData.sort((a, b) => (a.timestamp > b.timestamp ? -1 : a.timestamp < b.timestamp ? 1 : 0));
 
-            if (isFirstLoad || isBrandNewEarthquake) {
+            // 新しい地震が来たときに詳細を切り替えてよいのは「最新の地震を見ていた」ときだけ。
+            // 過去の地震を選んで見ている間に勝手に飛ばされると、見ていたものが消えてしまう。
+            lastNewestIdOnScreen = nextNewestId;
+            const keepSelection = (isBrandNewEarthquake && currentSelectedId) ? !wasFollowingNewest : false;
+            if (isFirstLoad || (isBrandNewEarthquake && !keepSelection)) {
                 let firstRealTimeId = null;
                 for (let k = 0; k < combinedData.length; k = k + 1) {
                     if (!combinedData[k].isHistorical) {
@@ -3036,8 +3043,22 @@
                 if (detailsEl) detailsEl.scrollTop = 0;
                 window.scrollTo(0, 0);
             } else {
+                // 画面が最新の地震を映していて、さらに新しい地震が来たときは、その新しい地震へ送る。
+                // （過去の地震を選んで見ているときは、勝手に切り替えない）
                 if (currentSelectedId) {
-                    selectEarthquake(currentSelectedId, true);
+                    let highestLiveId = null;
+                    for (let k = 0; k < combinedData.length; k = k + 1) {
+                        if (combinedData[k].isHistorical) continue;
+                        highestLiveId = combinedData[k].id;
+                        break;
+                    }
+                    if (wasFollowingNewest && highestLiveId && highestLiveId !== currentSelectedId) {
+                        // 直前まで最新を見ていた → 新しい地震へ送る（選んだ操作なので前面に出す）
+                        selectEarthquake(highestLiveId, false);
+                    } else {
+                        // 過去の地震を見ている → 勝手に切り替えない
+                        selectEarthquake(currentSelectedId, true);
+                    }
                 } else {
                     filterList();
                 }
@@ -3731,6 +3752,9 @@
         let wsWatchdogTimer = null;
         let lastWsMessageAt = 0;
         let lastTopEqKey = null;
+        let lastNewestIdOnScreen = null;   // 画面に反映済みの「最新の地震ID」
+        let nextNewestId = null;
+        let wasFollowingNewest = false;    // 直前に「最新の地震」を見ていたか
 
         const liveReports = new Map();    // id -> 551 raw item (HTTP/WS共通)
         let eewRecent = [];               // 556 受信履歴 (相関用)
@@ -4267,8 +4291,20 @@
             lastTopApiId = topId;
             lastTopEqKey = topEqKey;
             lastApiDataSignature = sig;
+            // 画面が使うのと同じ形のID（eq-発生時刻）で「最新の地震」を表す
+            const stableIdOf = function (it) {
+                if (!it) return null;
+                const k = ((it.earthquake && it.earthquake.time) || (it.issue && it.issue.time) || it.time || it.id);
+                return 'eq-' + String(k).replace(/[^0-9A-Za-z_-]/g, '-');
+            };
             if (isChanged || isBrandNew) {
-                processData(arr, isFirstLoad, isBrandNew);
+                // 一番新しい地震が変わったかどうかは、描画前後で必ず自分で判定して渡す
+                // （上のシグネチャ比較だけに頼ると、同じ地震の続報で取りこぼす）
+                const prevNewest = lastNewestIdOnScreen;
+                nextNewestId = stableIdOf(topItem);
+                // 「さっきまで最新を見ていた」なら、新しい地震へ送ってよい
+                wasFollowingNewest = !!(currentSelectedId && prevNewest && currentSelectedId === prevNewest);
+                processData(arr, isFirstLoad, isBrandNew || (nextNewestId !== null && nextNewestId !== prevNewest));
             }
             // 地震情報が届いたら「到着前」の注意書きを消すため、バッジ・帯も描き直す
             if (typeof renderEewState === 'function' && eewState) renderEewState();
@@ -4392,13 +4428,15 @@
             probe.onclose = function () { finish(false); };
         }
 
-        // WS監視中も60秒おきにHTTPで静かに最新状態と照合する（電文の取りこぼし対策のフェイルセーフ）
-        // WSが「接続されたまま黙って応答しなくなる」サイレント故障でも、最大約1分で最新情報へ追従する
+        // WS監視中も短い間隔でHTTPと照合する（電文の取りこぼし対策のフェイルセーフ）
+        // WSが「接続されたまま黙って応答しなくなる」サイレント故障でも、最大15秒で最新情報へ追従する。
+        // ※P2PのAPIは /history が毎分60回までなので、15秒（毎分4回）は余裕がある範囲。
+        const WS_RECONCILE_MS = 15 * 1000;
         function startWsReconcileLoop() {
             stopWsReconcileLoop();
             wsReconcileTimer = setInterval(function () {
                 if (currentMode === 'ws') backfillFromHttp();
-            }, 60 * 1000);
+            }, WS_RECONCILE_MS);
         }
         function stopWsReconcileLoop() {
             clearInterval(wsReconcileTimer);
@@ -4888,6 +4926,21 @@
             }
             setEewState('forecast', { name: dHypo });
             processLiveDataFromStore(false, true);
+            // 予報が出た直後は、地震情報がまだ届いていないことが多い。
+            // 数十秒あとに1回だけHTTPで取りに行き、WSが電文を落としていても地震情報を拾う。
+            scheduleQuakeInfoPickup();
+        }
+        // 速報の直後に地震情報を取りに行くための一度きりのタイマー
+        let quakePickupTimer = null;
+        let quakePickupCount = 0;
+        function scheduleQuakeInfoPickup() {
+            if (quakePickupTimer) return;
+            if (quakePickupCount >= 3) return;   // 連続の速報で叩きすぎない
+            quakePickupCount = quakePickupCount + 1;
+            quakePickupTimer = setTimeout(function () {
+                quakePickupTimer = null;
+                backfillFromHttp();
+            }, 5000);
         }
         // 551（地震情報）を受けたときに、未補完の予報ログを震源入りで書き直す
         function resolvePendingEewForecast(eq) {
@@ -5260,6 +5313,8 @@
             const value = document.getElementById('eewStateValue');
             if (!badge || !value) return;
             const now = Date.now();
+            // 同じ内容を書き直さないための記録（毎秒呼ばれても表示は変わらない＝ちらつかない）
+            window.__eewLastPaint = window.__eewLastPaint || {};
             // 気象庁の公表一覧から作った状態は「発表時刻」を基準に鮮度を測る
             const basis = (eewState && eewState.jma && eewState.at) ? eewState.at : (eewState && eewState.at) || 0;
             if (!eewState || (now - basis) > EEW_STATE_TTL_MS) {
@@ -5276,7 +5331,11 @@
                     value.className = 'text-slate-400 font-bold';
                     badge.title = '緊急地震速報（警報・予報）の発表はありません';
                 }
-                renderEewAnnounceBanner();
+                const fallbackSig = value.textContent + '|' + badge.title;
+                if (window.__eewLastPaint.badge !== fallbackSig) {
+                    window.__eewLastPaint.badge = fallbackSig;
+                    renderEewAnnounceBanner();
+                }
                 return;
             }
             if (eewState.kind === 'warning') {
@@ -5650,10 +5709,12 @@
             startWolfxEew();
             // 気象庁の発表一覧は60秒ごとに取り直す（発表から1分前後で反映するため）。
             // 失敗しても同梱テーブルで動き続ける。
+            // 定期取得は「変わったときだけ描き直す」（第2引数 false＝同じ内容なら再描画しない）。
+            // 毎分の強制再描画はカウントダウン表示のちらつきの原因になるため行わない。
             setInterval(function () {
-                refreshJmaEewTable(true).then(function () { processLiveDataFromStore(false, true); });
+                refreshJmaEewTable(true).then(function () { processLiveDataFromStore(false, false); });
             }, 60 * 1000);
         };
     </script>
-</body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6209fe49d47d2a7',t:'MTc5NTk0NDk1MA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6209fe49d47d2a7',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
