@@ -417,7 +417,7 @@
                             <li><b>地震情報（震度速報・震源情報・各地の震度）は気象庁のXML電文を20秒ごとに直接確認</b>します（VXSE51/52/53）。P2P地震情報は有志のリレーのため、登録と配送に数十秒〜数分かかることがあり、これが「リアルタイム地震ビューアーより遅い」原因でした。</li>
                             <li>緊急地震速報のXML（VXSE43/45）が気象庁フィードに載った場合はそちらを優先し、Wolfxは保険として使います（取得できなければP2Pの556で表示）。</li>
                             <li>震度速報だけが届いて震源がまだ分からない間は、<b>前の地震の震源・M・深さを表示しない</b>ようにしました（「調査中」「震源地調査中」と表示）。</li>
-                            <li><b>緊急地震速報の表示は、地震情報が入った時刻から3分で自動的に片付けます。</b>片付ける前は帯に「▸ 地震情報が届きました（まもなく片付けます・残り2分58秒）」と残り時間を毎秒表示し、片付けたあとはバッジが「片付け済」になって10分後に「なし」へ戻ります。地震情報が先に届いていて後から速報を受けた場合も、受けた時点から3分で片付けます。<b>サイトを開いた時点で既に3分以上経っていた速報は出しません</b>（気象庁の発表一覧から復元する経路も同じ判定を通します）。地震情報が届かない発表は片付けません（従来どおり最大30分）。</li>
+                            <li><b>緊急地震速報の表示は、地震情報が入った時刻から3分で自動的に片付けます。</b>片付ける前は帯に「▸ 地震情報が届きました（まもなく片付けます・残り2分58秒）」と残り時間を毎秒表示し、片付けたあとはバッジが「片付け済」になって10分後に「なし」へ戻ります。地震情報が先に届いていて後から速報を受けた場合も、受けた時点から3分で片付けます。<b>サイトを開いたままでも、地震情報が入った時刻から3分で片付けます</b>（片付け予定は発表キーごとに管理するので、気象庁の発表一覧から状態を作り直されても時刻は変わりません）。<b>開いた時点で既に3分以上経っていた速報は出しません</b>。地震情報が届かない発表は片付けません（従来どおり最大30分）。</li>
                             <li>v6.2：気象庁XML・P2Pの電文・気象庁の発表一覧の<b>3経路のうち、最初に届いたもの</b>を表示します。</li>
                         </ul>
                     </div>
@@ -1384,6 +1384,13 @@
             if (Date.now() - at > EEW_STATE_TTL_MS) return;
             if (Date.now() - at < -5 * 60 * 1000) return;
             const newKey = best.time + '|' + best.place + '|' + best.kind;
+            const fullKey = 'jma|' + newKey;
+            // 一度片付けた発表は、気象庁一覧から復元されても復活させない
+            if (isEewCleared(fullKey)) { renderEewState(); return; }
+            // いま画面に出ている速報より古い発表で上書きしない
+            // （気象庁の一覧は数十秒〜数分遅れるため、新しい速報を古い一覧で消してしまうのを防ぐ）
+            const curAt = eewState && eewState.at ? eewState.at : NaN;
+            if (!isNaN(curAt) && eewState.kind !== 'cancel' && at < curAt - 30 * 1000) { renderEewState(); return; }
             const prevKey = eewState && eewState.jmaKey ? eewState.jmaKey : '';
             eewState = {
                 kind: best.kind === '警報' ? 'warning' : 'forecast',
@@ -1393,7 +1400,7 @@
                 jmaKey: newKey,
                 jmaTime: best.time,
                 isNew: !!best.isNew,
-                key: 'jma|' + newKey,
+                key: fullKey,
                 awaitingQuakeInfo: jmaIsAwaitingQuakeInfo(best.time, best.place)
             };
             // 改めて「新しく発表された」と分かるのは、直近の取得で新規に入ったときだけ
@@ -5028,93 +5035,141 @@
             // 地震情報のほうが先に届いていた場合（起動直後の補完など）も、ここから3分で片付ける
             startClearIfQuakeInfoExists();
         }
-        // すでに同じ地震の地震情報が手元にあるなら、その時点から片付けタイマーを開始する
-        function startClearIfQuakeInfoExists() {
-            if (!eewState || eewState.quakeInfoAt || eewState.kind === 'cancel') return;
-            if (eewClearedKey && eewClearedKey === eewState.key) return;
-            const arr = (typeof getLiveReportsArray === 'function') ? getLiveReportsArray() : [];
-            for (let i = 0; i < arr.length; i = i + 1) {
-                if (eewMatchesQuake(arr[i])) {
-                    // 画面を開いた時点で既にあった地震情報＝「いつ入ったか」は発表時刻で代用する
-                    noteQuakeInfoForEew(arr[i], true);
-                    return;
-                }
-            }
-        }
         // ==========================================
         // 緊急地震速報の片付け
-        // 地震情報（551）が届いたら、その地震の速報は役目を終える。
-        // ただしすぐ消すと「最大震度は？」が分からなくなるので、3分だけ残してから片付ける。
-        // 猶予中は帯に「まもなく片付けます（残り N秒）」を出す。
+        // 地震情報（551）が入った時刻から eewClearDelayMs（既定3分）で片付ける。
+        // 「速報の状態（eewState）」ではなく「発表キー」で管理するので、
+        // 気象庁一覧からの復元で状態が作り直されても片付け時刻は変わらない。
         // ==========================================
-        function eewMatchesQuake(item) {
-            if (!eewState || eewState.kind === 'cancel') return false;
-            const eewName = String(eewState.name || '').replace(/[（(].*?[)）]/g, '');
-            const eqName = String((item && item.earthquake && item.earthquake.hypocenter && item.earthquake.hypocenter.name) || '')
-                .replace(/[（(].*?[)）]/g, '');
-            const nameHit = (eewName && eqName) ? (eewName.indexOf(eqName) !== -1 || eqName.indexOf(eewName) !== -1) : false;
-            const eqMs = item && item.earthquake && item.earthquake.time ? parseJstTime(item.earthquake.time).getTime() : NaN;
-            const eewMs = eewState && eewState.at ? eewState.at : NaN;
-            const timeHit = (!isNaN(eqMs) && !isNaN(eewMs) && Math.abs(eqMs - eewMs) <= 3 * 60 * 1000);
-            return nameHit || timeHit;
+        // 片付け予定表：key -> { name, kind, serial, mag, source, quakeAt, preexisting }
+        const eewClearSchedule = new Map();
+        let eewClearedKeys = [];   // 片付け済みのキー（上限つき）
+        function markEewCleared(key) {
+            if (!key) return;
+            if (eewClearedKeys.indexOf(key) === -1) eewClearedKeys.push(key);
+            if (eewClearedKeys.length > 40) eewClearedKeys = eewClearedKeys.slice(eewClearedKeys.length - 40);
+            eewClearedKey = key;
         }
-        // item: 地震情報の電文 / preexisting: 起動時にすでに存在していた地震情報か
-        function noteQuakeInfoForEew(item, preexisting) {
+        function isEewCleared(key) {
+            if (!key) return false;
+            if (eewClearedKey && eewClearedKey === key) return true;
+            return eewClearedKeys.indexOf(key) !== -1;
+        }
+        // 「同じ地震の地震情報か」の判定。
+        // 発生時刻が±3分以内であることを必須にする（同じ震源地名の別の地震と取り違えないため）。
+        // 震源地名は補助的に使う（3分以内の別地震を区別する）。
+        function eewMatchesQuake(item) {
+            if (!item || !eewState) return false;
+            const eqMs = (item.earthquake && item.earthquake.time) ? parseJstTime(item.earthquake.time).getTime() : NaN;
+            const eewMs = eewState.at ? Number(eewState.at) : NaN;
+            if (isNaN(eqMs) || isNaN(eewMs)) return false;
+            if (Math.abs(eqMs - eewMs) > 3 * 60 * 1000) return false;
+            const eewName = String(eewState.name || '').replace(/[（(].*?[)）]/g, '');
+            const eqName = String((item.earthquake && item.earthquake.hypocenter && item.earthquake.hypocenter.name) || '')
+                .replace(/[（(].*?[)）]/g, '');
+            if (!eewName || !eqName) return true;   // どちらかが震源不明なら時刻だけで判断
+            return eewName.indexOf(eqName) !== -1 || eqName.indexOf(eewName) !== -1;
+        }
+        function eewExcerpt(st) {
+            return {
+                name: (st && st.name) || '',
+                kind: (st && st.kind) || 'forecast',
+                serial: (st && st.serial) || null,
+                mag: (st && st.mag != null) ? st.mag : null,
+                source: (st && st.source) || '',
+                isFinal: !!(st && st.isFinal),
+                jmaTime: (st && st.jmaTime) || ''
+            };
+        }
+        // 地震情報が「今」入ってきた：このキーから3分後に片付ける
+        function scheduleEewClear(key, at, st, preexisting) {
+            if (!key) return;
+            if (isEewCleared(key)) return;
+            if (eewClearSchedule.has(key)) return;   // すでに計測中（何度呼んでも起点は動かさない）
+            eewClearSchedule.set(key, {
+                key: key,
+                ex: eewExcerpt(st),
+                quakeAt: at,
+                preexisting: !!preexisting
+            });
+        }
+        function eewQuakeAtOf(key) {
+            const e = key ? eewClearSchedule.get(key) : null;
+            return e ? e.quakeAt : null;
+        }
+        // 地震情報（551）を受信したときの入口（画面を開いたままのケース）
+        function noteQuakeInfoForEew(item) {
+            if (!item || !eewState) return;
             if (!eewMatchesQuake(item)) return;
-            if (eewClearedKey && eewClearedKey === eewState.key) return;
-            if (eewState.quakeInfoAt) return;   // すでに計測中
-            // 起動時にすでにあった地震情報は「入った時刻」が分からないので発表時刻を起点にする。
-            // それでも3分以上前なら、もう片付ける（開いた瞬間に古い速報を出さない）。
-            let base = Date.now();
-            if (preexisting) {
-                const issued = parseJstTime((item.issue && item.issue.time) || (item.earthquake && item.earthquake.time) || 0).getTime();
-                if (!isNaN(issued) && issued > 0) base = issued;
-            }
-            if (preexisting && (Date.now() - base) >= eewClearDelayMs) {
-                const label0 = eewState.kind === 'warning' ? '警報' : '予報';
-                eewClearNote = { key: eewState.key, at: base, name: eewState.name || '', kind: eewState.kind, label: label0 };
-                eewClearedKey = eewState.key;
-                eewState = null;
-                pushMonitorLog('【緊急地震速報（' + label0 + '）】地震情報が届いてから3分以上経過しているため表示しません');
-                renderEewState();
-                renderEewAnnounceBanner();
-                return;
-            }
-            eewState.quakeInfoAt = base;
+            const key = eewState.key;
+            if (isEewCleared(key)) return;
+            if (eewClearSchedule.has(key)) return;
             const label = eewState.kind === 'warning' ? '警報' : '予報';
+            scheduleEewClear(key, Date.now(), eewState, false);
             pushMonitorLog('【緊急地震速報（' + label + '）】地震情報が届きました。'
                 + (eewClearDelayMs >= 60000 ? Math.round(eewClearDelayMs / 60000) + '分' : Math.round(eewClearDelayMs / 1000) + '秒')
                 + '後に片付けます');
             renderEewState();
         }
-        // 帯の残り秒数を毎秒更新する
-        function tickEewClear() {
-            if (!eewState || eewClearedKey === eewState.key) return;
-            if (!eewState.quakeInfoAt) return;
-            const left = Math.ceil((eewState.quakeInfoAt + eewClearDelayMs - Date.now()) / 1000);
-            if (left <= 0) {
-                const label = eewState.kind === 'warning' ? '警報' : '予報';
-                eewClearNote = {
-                    key: eewState.key,
-                    at: eewState.quakeInfoAt,
-                    name: eewState.name || '',
-                    kind: eewState.kind,
-                    label: label
-                };
-                eewClearedKey = eewState.key;
-                eewState = null;
-                pushMonitorLog('【緊急地震速報（' + label + '）】表示を片付けました');
+        // 画面を開いた時点で既にあった地震情報：発表時刻を起点にし、3分以上前なら出さない
+        function startClearIfQuakeInfoExists() {
+            if (!eewState || eewState.kind === 'cancel') return;
+            const key = eewState.key;
+            if (isEewCleared(key)) { eewState = null; return; }
+            if (eewClearSchedule.has(key)) return;
+            const arr = (typeof getLiveReportsArray === 'function') ? getLiveReportsArray() : [];
+            for (let i = 0; i < arr.length; i = i + 1) {
+                if (!eewMatchesQuake(arr[i])) continue;
+                const it = arr[i];
+                const issued = parseJstTime((it.issue && it.issue.time) || (it.earthquake && it.earthquake.time) || 0).getTime();
+                const base = (!isNaN(issued) && issued > 0) ? issued : Date.now();
+                if ((Date.now() - base) >= eewClearDelayMs) {
+                    // 開いた瞬間に、もう役目を終えた速報は出さない
+                    const label0 = eewState.kind === 'warning' ? '警報' : '予報';
+                    eewClearNote = { key: key, at: base, name: eewState.name || '', kind: eewState.kind, label: label0 };
+                    markEewCleared(key);
+                    eewState = null;
+                    pushMonitorLog('【緊急地震速報（' + label0 + '）】地震情報が届いてから3分以上経過しているため表示しません');
+                    renderEewState();
+                    renderEewAnnounceBanner();
+                    return;
+                }
+                scheduleEewClear(key, base, eewState, true);
                 renderEewState();
-                renderEewAnnounceBanner();
                 return;
             }
+        }
+        // 毎秒：予定表を見て、期限が来たものを片付ける（状態の作り直しに影響されない）
+        function tickEewClear() {
+            const now = Date.now();
+            eewClearSchedule.forEach(function (ent, key) {
+                if (now - ent.quakeAt < eewClearDelayMs) return;
+                const label = ent.ex.kind === 'warning' ? '警報' : '予報';
+                eewClearNote = { key: key, at: ent.quakeAt, name: ent.ex.name, kind: ent.ex.kind, label: label };
+                markEewCleared(key);
+                eewClearSchedule.delete(key);
+                const isCurrent = eewState && eewState.key === key;
+                if (isCurrent) eewState = null;
+                pushMonitorLog('【緊急地震速報（' + label + '）】表示を片付けました'
+                    + (ent.ex.name ? '（' + ent.ex.name + '）' : ''));
+                if (isCurrent) {
+                    renderEewState();
+                    renderEewAnnounceBanner();
+                }
+            });
+            // 帯の残り秒数（表示中のぶんだけ）
+            if (!eewState) return;
+            const ent = eewClearSchedule.get(eewState.key);
+            if (!ent) return;
+            const left = Math.ceil((ent.quakeAt + eewClearDelayMs - now) / 1000);
+            if (left <= 0) return;
             const sub = document.getElementById('eewAnnounceSub');
             if (sub && !document.getElementById('eewAnnounceBanner').classList.contains('hidden')) {
-                const base = eewBannerSubText(eewState);
                 const leftTxt = left >= 60
                     ? Math.floor(left / 60) + '分' + String(left % 60).padStart(2, '0') + '秒'
                     : left + '秒';
-                sub.textContent = base + '　▸ 地震情報が届きました（まもなく片付けます・残り' + leftTxt + '）';
+                sub.textContent = eewBannerSubText(eewState)
+                    + '　▸ 地震情報が届きました（まもなく片付けます・残り' + leftTxt + '）';
             }
         }
         setInterval(tickEewClear, 1000);
@@ -5600,5 +5655,5 @@
             }, 60 * 1000);
         };
     </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a60a0607bde4d3f3',t:'MTc5NTcwNzk2MQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a60a0607bde4d3f3',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</body>
 </html>
