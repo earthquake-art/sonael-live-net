@@ -1444,8 +1444,6 @@
             jmaEewSyncCount += 1;
 
             // 気象庁へのアクセス結果をモニターバーのログ欄に必ず表示する（成功・失敗とも）
-            const now = getAccurateJSTDate();
-            const hhmmss = String(now.getUTCHours()).padStart(2, '0') + ':' + String(now.getUTCMinutes()).padStart(2, '0') + ':' + String(now.getUTCSeconds()).padStart(2, '0');
             const okAll = (failPages === 0);
 
             // 起動時（初回）は過去1か月分がまとめて「新規」になるため、発表の記録はしない。
@@ -1459,15 +1457,15 @@
             const logNowMs = Date.now();
             const quietSuccess = true;   // 定期取得の「成功・新規0件」はログに出さない（新着があるときだけ知らせる）
             if (failPages > 0 && okPages === 0) {
-                pushMonitorLog('気象庁へアクセス失敗（' + hhmmss + '）：発表一覧を取得できませんでした（同梱データで継続）');
+                pushMonitorLog('気象庁の発表一覧を取得できませんでした（内蔵データで継続）');
             } else if (!okAll) {
-                pushMonitorLog('気象庁へアクセス（' + hhmmss + '）一部取得できませんでした（' + okPages + '件成功／' + failPages + '件失敗）');
+                pushMonitorLog('気象庁の発表一覧の一部を取得できませんでした（' + okPages + '件成功／' + failPages + '件失敗）');
             } else if (firstTime) {
-                pushMonitorLog('気象庁へアクセス（' + hhmmss + '）緊急地震速報の発表一覧を取得しました：同梱' + JMA_EEW_BASE_COUNT + '件・新規' + added + '件');
+                pushMonitorLog('緊急地震速報の発表一覧を読み込みました（内蔵' + JMA_EEW_BASE_COUNT + '件・新規' + added + '件）');
                 jmaQuietLogAt = logNowMs;
             } else if (added > 0) {
                 // 新しく発表があったときだけ知らせる
-                pushMonitorLog('気象庁へアクセス（' + hhmmss + '）発表一覧を更新：新規' + added + '件・同梱' + JMA_EEW_BASE_COUNT + '件');
+                pushMonitorLog('緊急地震速報の発表一覧を更新しました（新規' + added + '件）');
                 jmaQuietLogAt = logNowMs;
             }
 
@@ -2501,7 +2499,7 @@
                 startWsReconcileLoop();
                 startRealtimeWs();
                 updateCountdownUI(getAccurateJSTDate());
-                pushMonitorLog('WebSocket自動モードに切り替えました');
+                pushMonitorLog('リアルタイム受信（自動）に切り替えました');
                 return;
             }
             currentMode = 'poll';
@@ -2511,7 +2509,7 @@
             const select = document.getElementById('autoUpdateSelect');
             if (select && select.value !== String(currentIntervalMs)) select.value = String(currentIntervalMs);
             updateCountdownUI(getAccurateJSTDate());
-            pushMonitorLog('HTTPポーリングモードに切り替えました（' + (currentIntervalMs / 1000) + '秒間隔）');
+            pushMonitorLog('定期取得モードに切り替えました（' + (currentIntervalMs / 1000) + '秒ごと）');
         }
 
         function updateCountdownUI(nowDate) {
@@ -4183,7 +4181,7 @@
                     const sc = msg.earthquake.maxScale;
                     // 実際の受信時刻と発表時刻の差＝P2Pのリレーを使わずに受け取れた速さ
                     const lag = Math.max(0, Math.round((Date.now() - parseJstTime(msg.issue.time).getTime()) / 1000));
-                    pushMonitorLog('【気象庁XML】' + kindLabel + 'を受信：'
+                    pushMonitorLog('【気象庁】' + kindLabel + 'を受信：'
                         + (msg.earthquake.hypocenter.name || '震源調査中')
                         + (sc > 0 && SCALE_MAP[sc] ? ' 最大震度' + String(SCALE_MAP[sc].label).replace('震度', '') : '')
                         + '（発表から約' + lag + '秒）');
@@ -4199,9 +4197,9 @@
                 if (wasFirst) {
                     jmaFeedFirstRun = false;
                     if (eqN === -1) {
-                        pushMonitorLog('気象庁XMLフィードを取得できませんでした（P2P地震情報で表示します）');
+                        pushMonitorLog('気象庁からの直接受信ができません（P2P地震情報で表示します）');
                     } else {
-                        pushMonitorLog('気象庁XMLフィードに接続しました（地震情報を直接受信）');
+                        pushMonitorLog('地震情報の受信を開始しました（気象庁の発表を直接取得）');
                     }
                 }
             }).catch(function () {
@@ -4213,7 +4211,7 @@
                 }
                 if (wasFirst) {
                     jmaFeedFirstRun = false;
-                    pushMonitorLog('気象庁XMLフィードを取得できませんでした（P2P地震情報で表示します）');
+                    pushMonitorLog('気象庁からの直接受信ができません（P2P地震情報で表示します）');
                 }
             });
         }
@@ -4342,7 +4340,7 @@
                 startWsWatchdog();
                 triggerUpdateFlash();
                 if (wasReconnect) {
-                    pushMonitorLog('WebSocketへ再接続しました。欠損分をHTTPで補完します。');
+                    pushMonitorLog('リアルタイム受信に再接続しました。抜けた分を取得します');
                 }
                 backfillFromHttp(); // 接続のたびに最新状態をHTTPで即時補完
             };
@@ -4375,7 +4373,7 @@
             clearTimeout(wsReconnectTimer);
             wsReconnectTimer = setTimeout(startRealtimeWs, delay);
             if (wsReconnectAttempt === 3) {
-                pushMonitorLog('WebSocketの接続が不安定です。自動再試行を継続します…');
+                pushMonitorLog('受信が不安定です。自動で再接続しています…');
             }
         }
 
@@ -4395,7 +4393,7 @@
             const select = document.getElementById('autoUpdateSelect');
             if (select) select.value = '15000';
             setWsState('failed');
-            pushMonitorLog('WebSocketに接続できないため、HTTPポーリング（15秒）へ自動切替しました。5分おきにWS復旧を自動確認します。');
+            pushMonitorLog('リアルタイム受信ができないため、15秒ごとの取得に切り替えました。5分おきに再接続を試します。');
             fetchRealTimeData(false);
             startWsProbeLoop();
             updateCountdownUI(getAccurateJSTDate());
@@ -4418,7 +4416,7 @@
                 if (upgrade && currentMode === 'poll') {
                     clearInterval(wsProbeTimer);
                     wsProbeTimer = null;
-                    pushMonitorLog('WebSocketが復旧しました。WS監視へ自動で戻します。');
+                    pushMonitorLog('リアルタイム受信が復旧しました。自動で元に戻します');
                     changeUpdateInterval('auto');
                 }
             };
@@ -4782,7 +4780,7 @@
             wolfxEewWs.onopen = function () {
                 wolfxEewRetry = 0;
                 stopWolfxEewJsonPoll();
-                pushMonitorLog('緊急地震速報の速報経路（Wolfx）に接続しました');
+                pushMonitorLog('緊急地震速報（予報・警報）の受信を開始しました');
                 try { wolfxEewWs.send('query_jmaeew'); } catch (e) { /* 直近の速報を要求（無ければ無視される） */ }
             };
             wolfxEewWs.onmessage = function (ev) {
@@ -5716,5 +5714,5 @@
             }, 60 * 1000);
         };
     </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6209fe49d47d2a7',t:'MTc5NTk0NDk1MA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6209fe49d47d2a7',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6222afc084783c0',t:'MTc5NTk2MTEzMw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6222afc084783c0',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
