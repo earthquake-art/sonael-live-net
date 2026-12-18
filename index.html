@@ -419,6 +419,7 @@
                             <li>震度速報だけが届いて震源がまだ分からない間は、<b>前の地震の震源・M・深さを表示しない</b>ようにしました（「調査中」「震源地調査中」と表示）。</li>
                             <li><b>緊急地震速報の表示は、地震情報が入った時刻から3分で自動的に片付けます。</b>片付ける前は帯に「▸ 地震情報が届きました（まもなく片付けます・残り2分58秒）」と残り時間を毎秒表示し、片付けたあとはバッジが「片付け済」になって10分後に「なし」へ戻ります。地震情報が先に届いていて後から速報を受けた場合も、受けた時点から3分で片付けます。<b>サイトを開いたままでも、地震情報が入った時刻から3分で片付けます</b>（片付け予定は発表キーごとに管理するので、気象庁の発表一覧から状態を作り直されても時刻は変わりません）。<b>開いた時点で既に3分以上経っていた速報は出しません</b>。地震情報が届かない発表は片付けません（従来どおり最大30分）。</li>
                             <li>v6.2：気象庁XML・P2Pの電文・気象庁の発表一覧の<b>3経路のうち、最初に届いたもの</b>を表示します。</li>
+                            <li>同じ地震の続報は気象庁の識別番号を優先してまとめます。別の提供元は発生時刻・震源名・位置を照合し、候補が一対一のときだけまとめます。</li>
                             <li>WebSocketが電文を取りこぼしても最大15秒で追いつくようにしました（従来は最大60秒の待ち）。緊急地震速報の直後にも一度だけ地震情報を取りに行きます。</li>
                             <li>一覧の先頭が変わったら、<b>最新の地震を見ているときだけ</b>新しい地震へ自動で切り替えます。過去の地震を見ている間は切り替えないので、見ていたものが飛ばされません。</li>
                         </ul>
@@ -2759,7 +2760,7 @@
                 const item = rawData[i];
                 if (!item) continue;
                 const eq = item.earthquake || {};
-                const key = eq.time || (item.issue ? item.issue.time : item.time) || item.id;
+                const key = item._quakeGroupKey || eq.time || (item.issue ? item.issue.time : item.time) || item.id;
 
                 if (!groupedMap.has(key)) {
                     groupedMap.set(key, []);
@@ -4095,6 +4096,7 @@
             if (type === 'Destination') maxScale = -1;
             return {
                 code: 551,
+                jmaEventId: eventId || null,
                 id: 'jma-' + (eventId || '') + '-' + type + '-' + (serial || '0'),
                 time: jmaTimeToP2P(reportTime),
                 earthquake: {
@@ -4271,18 +4273,66 @@
             arr.sort(function (a, b) { return getEpochMs(b) - getEpochMs(a); });
             return arr.slice(0, 120);
         }
+        // 地震単位の識別。JMAのEventIDを最優先し、異なる提供元は
+        // 時刻・震源名・座標が一致し、候補が一対一のときだけ結び付ける。
+        const quakeGroupByReportId = new Map();
+        function groupLiveReports(reports) {
+            const jma = new Map(), other = new Map();
+            function reportTime(x) { return (x.earthquake && x.earthquake.time) || (x.issue && x.issue.time) || x.time || x.id; }
+            for (const x of reports) {
+                const eid = x.jmaEventId || ((String(x.id).match(/^jma-(\d{14})-/) || [])[1]);
+                const map = eid ? jma : other;
+                const key = eid || reportTime(x);
+                if (!map.has(key)) map.set(key, []);
+                map.get(key).push(x);
+            }
+            const jgroups = Array.from(jma.values()), ogroups = Array.from(other.values());
+            function matches(a, b) {
+                const ea = a.earthquake || {}, eb = b.earthquake || {};
+                const ha = ea.hypocenter || {}, hb = eb.hypocenter || {};
+                if (!ea.time || !eb.time || !ha.name || ha.name !== hb.name) return false;
+                const dt = Math.abs(parseJstTime(ea.time).getTime() - parseJstTime(eb.time).getTime());
+                if (!Number.isFinite(dt) || dt > 90000) return false;
+                const la = Number(ha.latitude), lb = Number(hb.latitude), oa = Number(ha.longitude), ob = Number(hb.longitude);
+                if ([ha.latitude, hb.latitude, ha.longitude, hb.longitude].some(v => v == null || v === '' || Number(v) === -200)) return false;
+                return [la, lb, oa, ob].every(Number.isFinite) && Math.abs(la-lb) <= 0.15 && Math.abs(oa-ob) <= 0.15;
+            }
+            const edges = ogroups.map(o => jgroups.map((j, k) => o.some(a => j.some(b => matches(a,b))) ? k : -1).filter(k => k >= 0));
+            const counts = jgroups.map((_, k) => edges.filter(e => e.includes(k)).length);
+            const groups = jgroups.map(g => g.slice());
+            ogroups.forEach((g, i) => {
+                const e = edges[i];
+                if (e.length === 1 && counts[e[0]] === 1) groups[e[0]].push(...g);
+                else groups.push(g);
+            });
+            for (const g of groups) {
+                const old = g.map(x => quakeGroupByReportId.get(x.id)).filter(Boolean);
+                // 表示中のカードが統合される場合、その選択を保つ。
+                let key = old.find(k => ('eq-' + String(k).replace(/[^0-9A-Za-z_-]/g, '-')) === currentSelectedId) || old[0];
+                if (!key) {
+                    const first = g[0];
+                    key = first.jmaEventId ? 'jma-event-' + first.jmaEventId : 'report-' + first.id;
+                }
+                for (const x of g) { quakeGroupByReportId.set(x.id, key); x._quakeGroupKey = key; }
+            }
+            // メモリを無制限に増やさない（現在保持中の電文だけ残す）。
+            const active = new Set(reports.map(x => x.id));
+            for (const id of quakeGroupByReportId.keys()) if (!active.has(id)) quakeGroupByReportId.delete(id);
+            return reports;
+        }
         function processLiveDataFromStore(isFirstLoad, force) {
-            processLiveData(getLiveReportsArray(), isFirstLoad, force);
+            processLiveData(groupLiveReports(getLiveReportsArray()), isFirstLoad, force);
         }
         function processLiveData(arr, isFirstLoad, force) {
             const topItem = arr.length > 0 ? arr[0] : null;
             const topId = topItem ? topItem.id : null;
-            const topEqKey = topItem ? (((topItem.earthquake && topItem.earthquake.time) || (topItem.issue && topItem.issue.time) || topItem.time || topItem.id)) : null;
+            const topEqKey = topItem ? (topItem._quakeGroupKey || ((topItem.earthquake && topItem.earthquake.time) || (topItem.issue && topItem.issue.time) || topItem.time || topItem.id)) : null;
             let sig = '';
             for (let s = 0; s < arr.length; s = s + 1) {
                 const itm = arr[s];
-                const eqH = (itm.earthquake && itm.earthquake.hypocenter) ? (itm.earthquake.hypocenter.magnitude + '_' + itm.earthquake.hypocenter.depth + '_' + itm.earthquake.hypocenter.name) : (itm.issue ? itm.issue.type : '');
-                sig += itm.id + ':' + eqH + '|';
+                // 同じ電文IDでも各地の震度などが更新されることがある。
+                // 内容を含めて比較し、同一内容の定期取得だけ静かにスキップする。
+                sig += JSON.stringify(itm) + '|';
             }
             const isBrandNew = !isFirstLoad && lastTopEqKey !== null && topEqKey !== null && topEqKey !== lastTopEqKey;
             const isChanged = force === true || isFirstLoad || lastApiDataSignature !== sig;
@@ -4292,7 +4342,7 @@
             // 画面が使うのと同じ形のID（eq-発生時刻）で「最新の地震」を表す
             const stableIdOf = function (it) {
                 if (!it) return null;
-                const k = ((it.earthquake && it.earthquake.time) || (it.issue && it.issue.time) || it.time || it.id);
+                const k = it._quakeGroupKey || ((it.earthquake && it.earthquake.time) || (it.issue && it.issue.time) || it.time || it.id);
                 return 'eq-' + String(k).replace(/[^0-9A-Za-z_-]/g, '-');
             };
             if (isChanged || isBrandNew) {
@@ -5714,5 +5764,5 @@
             }, 60 * 1000);
         };
     </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6222afc084783c0',t:'MTc5NTk2MTEzMw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6222afc084783c0',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6be7b45c82dfcb1',t:'MTc5NzYwMDIwMA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6be7b45c82dfcb1',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
