@@ -114,7 +114,7 @@
                     <div class="flex items-center gap-1.5 sm:gap-2 mb-0.5">
                         <h1 class="text-base sm:text-lg md:text-xl font-black tracking-tight text-white truncate">ソナエール</h1>
                         <span class="text-[9px] sm:text-[10px] font-extrabold px-1.5 sm:px-2 py-0.5 rounded-full bg-red-600 text-white tracking-wider border border-red-400 shadow-sm animate-pulse shrink-0">LIVE</span>
-                        <button id="versionBadge" onclick="openModal('changelog')" class="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-700 text-emerald-400 border border-emerald-500/40 hover:bg-slate-600 transition shrink-0">v6.5</button>
+                        <button id="versionBadge" onclick="openModal('changelog')" class="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-700 text-emerald-400 border border-emerald-500/40 hover:bg-slate-600 transition shrink-0">v6.7</button>
                     </div>
                     <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
                         <!-- 緑のリアルタイム時計 -->
@@ -326,7 +326,7 @@
         <div class="max-w-[1600px] mx-auto px-4 flex justify-center items-center gap-4 text-xs font-bold flex-wrap">
             <button onclick="openModal('guide')" class="text-slate-400 hover:text-white transition underline decoration-slate-600 underline-offset-4">利用規約・ガイドライン・情報取得元</button>
             <span class="text-slate-600">|</span>
-            <button onclick="openModal('changelog')" class="text-emerald-400 hover:text-emerald-300 transition underline decoration-emerald-600/50 underline-offset-4 flex items-center gap-1">✨ アップデート履歴 (v6.5)</button>
+            <button onclick="openModal('changelog')" class="text-emerald-400 hover:text-emerald-300 transition underline decoration-emerald-600/50 underline-offset-4 flex items-center gap-1">✨ アップデート履歴 (v6.7)</button>
         </div>
     </footer>
 
@@ -336,7 +336,7 @@
             <div class="p-3 sm:p-4 border-b border-slate-700 flex justify-between items-center bg-slate-900 shrink-0">
                 <div class="flex items-center gap-2 sm:gap-4">
                     <button id="tabBtnGuide" onclick="switchModalTab('guide')" class="pb-1 text-xs sm:text-sm font-bold border-b-2 border-emerald-400 text-emerald-400 flex items-center gap-1.5 transition">🛡️ 利用規約・ガイドライン・取得元</button>
-                    <button id="tabBtnChange" onclick="switchModalTab('changelog')" class="pb-1 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-1.5 transition">✨ 履歴 (v6.5)</button>
+                    <button id="tabBtnChange" onclick="switchModalTab('changelog')" class="pb-1 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-1.5 transition">✨ 履歴 (v6.7)</button>
                 </div>
                 <button onclick="closeModal()" class="text-slate-400 hover:text-white transition p-1 text-sm font-bold">✕ 閉じる</button>
             </div>
@@ -408,45 +408,68 @@
                     <div class="bg-slate-900/60 p-4 rounded-lg border border-emerald-500/40 shadow">
                         <div class="flex items-center justify-between mb-2">
                             <span class="text-xs sm:text-sm font-black text-emerald-400 flex items-center gap-1.5">
-                                <span class="bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded border border-emerald-500/30">v6.5</span>
-                                🧭 各地の震度発表を正しく表示
+                                <span class="bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded border border-emerald-500/30">v6.7</span>
+                                🛰️ 気象庁の長期XML一覧も照合
                             </span>
                             <span class="text-[10px] text-emerald-400 font-mono font-bold">LATEST</span>
+                        </div>
+                        <ul class="space-y-1.5 list-disc list-inside text-xs text-slate-300">
+                            <li>気象庁の短期一覧に載らない震源要素更新（VXSE61）も取りこぼさないよう、長期一覧（eqvol_l.xml）も取得・照合します。</li>
+                        </ul>
+                    </div>
+                    <div class="bg-slate-900/40 p-4 rounded-lg border border-slate-700/60 shadow">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs sm:text-sm font-bold text-slate-300 flex items-center gap-1.5">
+                                <span class="bg-slate-800 text-slate-400 px-2 py-0.5 rounded border border-slate-600">v6.6</span>
+                                📝 予報時に警報の発表状況を表示
+                            </span>
+                            
+                        </div>
+                        <ul class="space-y-1.5 list-disc list-inside text-xs text-slate-300">
+                            <li>気象庁の公表一覧で予報のみ確認でき、警報の発表が確認されない場合、緊急地震速報【予報】の下に「警報は未発表」と表示します。</li>
+                        </ul>
+                    </div>
+                    <div class="bg-slate-900/40 p-4 rounded-lg border border-slate-700/60 shadow">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs sm:text-sm font-bold text-slate-300 flex items-center gap-1.5">
+                                <span class="bg-slate-800 text-slate-400 px-2 py-0.5 rounded border border-slate-600">v6.5</span>
+                                🧭 各地の震度発表を正しく表示
+                            </span>
+                            
                         </div>
                         <ul class="space-y-1.5 list-disc list-inside text-xs text-slate-300">
                             <li>各地の震度（市町村別）が届いている場合は、前の震度速報値を引き継がず、続報待ち表示を解除します。震度速報値の注記は本当に地域別速報値しかない場合だけ表示します。</li>
                             <li>緊急地震速報【予報】の下に出していた「警報の発表状況は確認中」の注記を削除しました。</li>
                         </ul>
                     </div>
-                    <div class="bg-slate-900/60 p-4 rounded-lg border border-emerald-500/40 shadow">
+                    <div class="bg-slate-900/40 p-4 rounded-lg border border-slate-700/60 shadow">
                         <div class="flex items-center justify-between mb-2">
-                            <span class="text-xs sm:text-sm font-black text-emerald-400 flex items-center gap-1.5">
-                                <span class="bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded border border-emerald-500/30">v6.4</span>
+                            <span class="text-xs sm:text-sm font-bold text-slate-300 flex items-center gap-1.5">
+                                <span class="bg-slate-800 text-slate-400 px-2 py-0.5 rounded border border-slate-600">v6.4</span>
                                 🏷️ 地震情報の速報バッジを明確化
                             </span>
-                            <span class="text-[10px] text-emerald-400 font-mono font-bold">LATEST</span>
+                            
                         </div>
                         <ul class="space-y-1.5 list-disc list-inside text-xs text-slate-300">
                             <li>「第2報」は実際の報数と一致しない場合があるため表示を廃止。震度速報値を表示している間は「観測震度は速報値（続報待ち）」、震源情報では「震源に関する情報」と表示します。</li>
                         </ul>
                     </div>
-                    <div class="bg-slate-900/60 p-4 rounded-lg border border-emerald-500/40 shadow">
+                    <div class="bg-slate-900/40 p-4 rounded-lg border border-slate-700/60 shadow">
                         <div class="flex items-center justify-between mb-2">
-                            <span class="text-xs sm:text-sm font-black text-emerald-400 flex items-center gap-1.5">
-                                <span class="bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded border border-emerald-500/30">v6.3</span>
+                            <span class="text-xs sm:text-sm font-bold text-slate-300 flex items-center gap-1.5">
+                                <span class="bg-slate-800 text-slate-400 px-2 py-0.5 rounded border border-slate-600">v6.3</span>
                                 🔧 震源の更新と緊急地震速報の警報表示を改善
                             </span>
-                            <span class="text-[10px] text-emerald-400 font-mono font-bold">LATEST</span>
                         </div>
                         <ul class="space-y-1.5 list-disc list-inside text-xs text-slate-300">
                             <li>気象庁の警報公表記録を予報の受信記録より優先し、予報の受信だけで警報未発表と断定しないよう修正。</li>
                             <li>気象庁の震源要素更新（VXSE61）のM・深さを表示。同じ地震の続報の重複も抑制。</li>
                         </ul>
                     </div>
-                    <div class="bg-slate-900/60 p-4 rounded-lg border border-emerald-500/40 shadow">
+                    <div class="bg-slate-900/40 p-4 rounded-lg border border-slate-700/60 shadow">
                         <div class="flex items-center justify-between mb-2">
-                            <span class="text-xs sm:text-sm font-black text-emerald-400 flex items-center gap-1.5">
-                                <span class="bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded border border-emerald-500/30">v6.2</span>
+                            <span class="text-xs sm:text-sm font-bold text-slate-300 flex items-center gap-1.5">
+                                <span class="bg-slate-800 text-slate-400 px-2 py-0.5 rounded border border-slate-600">v6.2</span>
                                 📡 気象庁のXML電文を直接受信（P2Pの待ち時間をなくす）
                             </span>
                         </div>
@@ -789,7 +812,7 @@
                     <!-- v4.0 -->
                     <div class="bg-slate-900/60 p-4 rounded-lg border border-slate-700/60 shadow">
                         <div class="flex items-center justify-between mb-2">
-                            <span class="text-xs sm:text-sm font-black text-emerald-400 flex items-center gap-1.5">
+                            <span class="text-xs sm:text-sm font-bold text-slate-300 flex items-center gap-1.5">
                                 <span class="bg-slate-800 text-slate-400 px-2 py-0.5 rounded border border-slate-600">v4.0</span>
                                 🧹 発表されていない地震に「【予報】」と書く推測をやめました
                             </span>
@@ -806,7 +829,7 @@
                     <!-- v3.9 -->
                     <div class="bg-slate-900/60 p-4 rounded-lg border border-slate-700/60 shadow">
                         <div class="flex items-center justify-between mb-2">
-                            <span class="text-xs sm:text-sm font-black text-emerald-400 flex items-center gap-1.5">
+                            <span class="text-xs sm:text-sm font-bold text-slate-300 flex items-center gap-1.5">
                                 <span class="bg-slate-800 text-slate-400 px-2 py-0.5 rounded border border-slate-600">v3.9</span>
                                 📩 受信した予報を、あとから出る地震情報へ確実に引き継ぐ
                             </span>
@@ -823,7 +846,7 @@
                     <!-- v3.8 -->
                     <div class="bg-slate-900/60 p-4 rounded-lg border border-slate-700/60 shadow">
                         <div class="flex items-center justify-between mb-2">
-                            <span class="text-xs sm:text-sm font-black text-emerald-400 flex items-center gap-1.5">
+                            <span class="text-xs sm:text-sm font-bold text-slate-300 flex items-center gap-1.5">
                                 <span class="bg-slate-800 text-slate-400 px-2 py-0.5 rounded border border-slate-600">v3.8</span>
                                 🔄 緊急地震速報の発表一覧を自動で最新化
                             </span>
@@ -840,7 +863,7 @@
                     <!-- v3.7 -->
                     <div class="bg-slate-900/60 p-4 rounded-lg border border-slate-700/60 shadow">
                         <div class="flex items-center justify-between mb-2">
-                            <span class="text-xs sm:text-sm font-black text-emerald-400 flex items-center gap-1.5">
+                            <span class="text-xs sm:text-sm font-bold text-slate-300 flex items-center gap-1.5">
                                 <span class="bg-slate-800 text-slate-400 px-2 py-0.5 rounded border border-slate-600">v3.7</span>
                                 ⚡ 緊急地震速報の区分を気象庁の公表どおりに表示
                             </span>
@@ -857,7 +880,7 @@
                     <!-- v3.6 -->
                     <div class="bg-slate-900/60 p-4 rounded-lg border border-slate-700/60 shadow">
                         <div class="flex items-center justify-between mb-2">
-                            <span class="text-xs sm:text-sm font-black text-emerald-400 flex items-center gap-1.5">
+                            <span class="text-xs sm:text-sm font-bold text-slate-300 flex items-center gap-1.5">
                                 <span class="bg-slate-800 text-slate-400 px-2 py-0.5 rounded border border-slate-600">v3.6</span>
                                 🗂️ 余震・前震を「アーカイブの項目」として収録（本震＋系列のツリー表示）
                             </span>
@@ -877,7 +900,7 @@
                     <!-- v3.5 -->
                     <div class="bg-slate-900/60 p-4 rounded-lg border border-slate-700/60 shadow">
                         <div class="flex items-center justify-between mb-2">
-                            <span class="text-xs sm:text-sm font-black text-emerald-400 flex items-center gap-1.5">
+                            <span class="text-xs sm:text-sm font-bold text-slate-300 flex items-center gap-1.5">
                                 <span class="bg-slate-800 text-slate-400 px-2 py-0.5 rounded border border-slate-600">v3.5</span>
                                 🔁 「余震・前震（震度5弱以上）」パネルを新設
                             </span>
@@ -894,7 +917,7 @@
                     <!-- v3.4 -->
                     <div class="bg-slate-900/60 p-4 rounded-lg border border-slate-700/60 shadow">
                         <div class="flex items-center justify-between mb-2">
-                            <span class="text-xs sm:text-sm font-black text-emerald-400 flex items-center gap-1.5">
+                            <span class="text-xs sm:text-sm font-bold text-slate-300 flex items-center gap-1.5">
                                 <span class="bg-slate-800 text-slate-400 px-2 py-0.5 rounded border border-slate-600">v3.4</span>
                                 📊アーカイブ7件の観測震度を震度7〜1の全市町村・区別に完全収録（延べ約4,000地点）＋市町村名を正式名称に統一
                             </span>
@@ -911,7 +934,7 @@
                     <!-- v3.3 -->
                     <div class="bg-slate-900/40 p-4 rounded-lg border border-slate-700/60 shadow">
                         <div class="flex items-center justify-between mb-2">
-                            <span class="text-xs sm:text-sm font-black text-emerald-400 flex items-center gap-1.5">
+                            <span class="text-xs sm:text-sm font-bold text-slate-300 flex items-center gap-1.5">
                                 <span class="bg-slate-800 text-slate-400 px-2 py-0.5 rounded border border-slate-600">v3.3</span>
                                 🏛️過去の大地震アーカイブに2024年以降の震度6弱以上6件を追加（全30件→36件）
                             </span>
@@ -2979,7 +3002,8 @@
 
                 let eewMatchType = null;   // null | 'warning' | 'forecast' | 'cancelled'
                 let eewMatchSerial = null;
-                let eewSourceJma = false;  // 気象庁の公表一覧から判定したか
+                let eewSourceJma = false;  // 気象庁系の情報から判定したか
+                let jmaPublicKind = null;  // 気象庁公表一覧で確認できた区分
                 if (!isForeign) {
                     const originMs = getEarthquakeTime(baseItem).getTime();
                     const warnHit = findEewMatch(originMs);
@@ -3006,6 +3030,7 @@
                         const candidate = lookupJmaEew(reportOrigin, loc);
                         if (candidate === 'warning' || (!jmaHit && candidate)) jmaHit = candidate;
                     }
+                    jmaPublicKind = jmaHit;
                     if (jmaHit === 'warning' && eewMatchType !== 'cancelled') {
                         eewMatchType = 'warning'; eewMatchSerial = null; eewSourceJma = true;
                     } else if (!eewMatchType && jmaHit) {
@@ -3062,6 +3087,7 @@
                     eewMatched: eewMatched,
                     eewMatchType: eewMatchType,
                     eewSerial: eewMatchSerial,
+                    eewWarningNotPublished: eewMatchType === 'forecast' && jmaPublicKind === 'forecast', 
                     freeFormComment: (baseItem.comments && baseItem.comments.freeFormComment) ? String(baseItem.comments.freeFormComment) : "",
                     tsunami: tsuText,
                     scaleLabel: scaleObj.label,
@@ -3468,7 +3494,7 @@
             }
             const eewNoteEl = document.getElementById("detailEewNote");
             if (eewNoteEl) {
-                const note = targetEq.eewNote || "";
+                const note = targetEq.eewNote || (targetEq.eewWarningNotPublished ? "警報は未発表" : "");
                 if (note) {
                     eewNoteEl.textContent = note;
                     eewNoteEl.classList.remove("hidden");
@@ -3970,6 +3996,7 @@
         // 音・読み上げは行わない（従来の方針を維持）。
         // ==========================================
         const JMA_FEED_EQVOL = 'https://www.data.jma.go.jp/developer/xml/feed/eqvol.xml';
+        const JMA_FEED_EQVOL_LONG = 'https://www.data.jma.go.jp/developer/xml/feed/eqvol_l.xml';
         // extra.xml は気象警報・注意報専用で緊急地震速報は載らない（実測249件すべて警報系）ため取得しない
         const JMA_FEED_INTERVAL_MS = 20000;   // 20秒ごと（気象庁側のキャッシュは60秒）
         let jmaFeedTimer = null;
@@ -4291,17 +4318,24 @@
         }
         function pollJmaFeeds() {
             const wasFirst = jmaFeedFirstRun;
-            jmaXhr(JMA_FEED_EQVOL).then(function (x) {
-                return jmaFeedProcessEqvol(x);
-            }).then(function (eqN) {
+            const feeds = [JMA_FEED_EQVOL_LONG, JMA_FEED_EQVOL];
+            Promise.all(feeds.map(function (url) {
+                return jmaXhr(url).then(function (xml) { return {xml: xml, error: null}; })
+                    .catch(function (error) { return {xml: null, error: error}; });
+            })).then(function (results) {
+                let okFeeds = 0, totalEntries = 0;
+                results.forEach(function (result) {
+                    if (result.error) return;
+                    okFeeds += 1;
+                    totalEntries += jmaFeedProcessEqvol(result.xml);
+                });
+                if (okFeeds === 0) throw new Error('JMA feeds unavailable');
+                jmaFeedFails = 0;
                 if (wasFirst) {
                     jmaFeedFirstRun = false;
-                    if (eqN === -1) {
-                        pushMonitorLog('気象庁からの直接受信ができません（P2P地震情報で表示します）');
-                    } else {
-                        pushMonitorLog('地震情報の受信を開始しました（気象庁の発表を直接取得）');
-                    }
+                    pushMonitorLog('地震情報の受信を開始しました（気象庁の短期・長期一覧を直接確認）');
                 }
+                return totalEntries;
             }).catch(function () {
                 jmaFeedFails = (jmaFeedFails || 0) + 1;
                 // 3回続けて失敗したら間隔を60秒に広げる（オフライン時に叩き続けない）
@@ -5862,5 +5896,5 @@
             }, 60 * 1000);
         };
     </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6bf73b81ad2006a',t:'MTc5NzYxMDM3Ng=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6bf73b81ad2006a',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</body>
 </html>
