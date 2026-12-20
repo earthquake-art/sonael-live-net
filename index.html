@@ -105,6 +105,12 @@
         html[data-theme="light"] [class*="text-slate-600"] { color:#46525e !important; }
         /* 明るい背景上の緑文字はWCAG AA相当のコントラストを確保 */
         html[data-theme="light"] [class*="text-emerald-300"], html[data-theme="light"] [class*="text-emerald-400"] { color:#087443 !important; }
+        /* ライトテーマ上の水色・黄色・紫色も、文字色として十分な濃さにする */
+        html[data-theme="light"] [class*="text-sky-200"], html[data-theme="light"] [class*="text-sky-300"], html[data-theme="light"] [class*="text-sky-400"],
+        html[data-theme="light"] [class*="text-cyan-200"], html[data-theme="light"] [class*="text-cyan-300"], html[data-theme="light"] [class*="text-cyan-400"] { color:#075985 !important; }
+        html[data-theme="light"] [class*="text-amber-200"], html[data-theme="light"] [class*="text-amber-300"], html[data-theme="light"] [class*="text-amber-400"],
+        html[data-theme="light"] [class*="text-yellow-300"], html[data-theme="light"] [class*="text-yellow-400"] { color:#854d0e !important; }
+        html[data-theme="light"] [class*="text-violet-300"], html[data-theme="light"] [class*="text-violet-400"], html[data-theme="light"] [class*="text-purple-300"], html[data-theme="light"] [class*="text-purple-400"] { color:#6b21a8 !important; }
         html[data-theme="light"] [class~="text-white"] { color:#202a35 !important; }
         html[data-theme="light"] [class*="border-slate-"] { border-color:#cbd3dc !important; }
         html[data-theme="light"] .dark-surface { background:#f8f9fa !important; border-color:#cbd3dc !important; }
@@ -485,7 +491,7 @@
                         <ul class="space-y-1.5 list-disc list-inside text-xs text-slate-300">
                             <li>地域ウォッチ、通知・画面設定、訓練、ヘルプなどを左上メニューに集約しました。</li>
                             <li>システム／ライト／ブラックのテーマ選択と設定保存に対応。ライトは低グレア、ブラックはチャコール系とし、点滅や起動時のちらつきを抑えました。</li>
-                            <li>小さな文字を少し大きくし、文字色のコントラストを調整。ライト時の緑文字も読みやすい濃い緑にしました。</li>
+                            <li>小さな文字を少し大きくし、文字色のコントラストを調整。ライト時の緑・水色・黄色・紫の文字も読みやすい濃い色にしました。</li>
                         </ul>
                     </div>
                     <div class="bg-slate-900/40 p-4 rounded-lg border border-slate-700/60 shadow">
@@ -6160,5 +6166,5 @@
             }, 60 * 1000);
         };
     </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6cc61cc3ce22ea4',t:'MTc5Nzc0NTk1Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6cc61cc3ce22ea4',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</body>
 </html>
