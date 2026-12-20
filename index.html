@@ -103,6 +103,8 @@
         html[data-theme="light"] [class*="text-slate-400"] { color:#46525f !important; }
         html[data-theme="light"] [class*="text-slate-500"] { color:#4c5967 !important; }
         html[data-theme="light"] [class*="text-slate-600"] { color:#46525e !important; }
+        /* 明るい背景上の緑文字はWCAG AA相当のコントラストを確保 */
+        html[data-theme="light"] [class*="text-emerald-300"], html[data-theme="light"] [class*="text-emerald-400"] { color:#087443 !important; }
         html[data-theme="light"] [class~="text-white"] { color:#202a35 !important; }
         html[data-theme="light"] [class*="border-slate-"] { border-color:#cbd3dc !important; }
         html[data-theme="light"] .dark-surface { background:#f8f9fa !important; border-color:#cbd3dc !important; }
@@ -199,7 +201,7 @@
                     <div class="flex items-center gap-1.5 sm:gap-2 mb-0.5">
                         <h1 class="text-base sm:text-lg md:text-xl font-black tracking-tight text-white truncate">ソナエール</h1>
                         <span class="text-[9px] sm:text-[10px] font-extrabold px-1.5 sm:px-2 py-0.5 rounded-full bg-red-600 text-white tracking-wider border border-red-400 shadow-sm animate-pulse shrink-0">LIVE</span>
-                        <button id="versionBadge" onclick="openModal('changelog')" class="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-700 text-emerald-400 border border-emerald-500/40 hover:bg-slate-600 transition shrink-0">v7.2</button>
+                        <button id="versionBadge" onclick="openModal('changelog')" class="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-700 text-emerald-400 border border-emerald-500/40 hover:bg-slate-600 transition shrink-0">v6.9</button>
                     </div>
                     <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
                         <!-- 緑のリアルタイム時計 -->
@@ -393,7 +395,7 @@
         <div class="max-w-[1600px] mx-auto px-4 flex justify-center items-center gap-4 text-xs font-bold flex-wrap">
             <button onclick="openModal('guide')" class="text-slate-400 hover:text-white transition underline decoration-slate-600 underline-offset-4">利用規約・ガイドライン・情報取得元</button>
             <span class="text-slate-600">|</span>
-            <button onclick="openModal('changelog')" class="text-emerald-400 hover:text-emerald-300 transition underline decoration-emerald-600/50 underline-offset-4 flex items-center gap-1">✨ アップデート履歴 (v7.2)</button>
+            <button onclick="openModal('changelog')" class="text-emerald-400 hover:text-emerald-300 transition underline decoration-emerald-600/50 underline-offset-4 flex items-center gap-1">✨ アップデート履歴 (v6.9)</button>
         </div>
     </footer>
 
@@ -403,7 +405,7 @@
             <div class="p-3 sm:p-4 border-b border-slate-700 flex justify-between items-center bg-slate-900 shrink-0">
                 <div class="flex items-center gap-2 sm:gap-4">
                     <button id="tabBtnGuide" onclick="switchModalTab('guide')" class="pb-1 text-xs sm:text-sm font-bold border-b-2 border-emerald-400 text-emerald-400 flex items-center gap-1.5 transition">🛡️ 利用規約・ガイドライン・取得元</button>
-                    <button id="tabBtnChange" onclick="switchModalTab('changelog')" class="pb-1 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-1.5 transition">✨ 履歴 (v7.2)</button>
+                    <button id="tabBtnChange" onclick="switchModalTab('changelog')" class="pb-1 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-1.5 transition">✨ 履歴 (v6.9)</button>
                 </div>
                 <button onclick="closeModal()" class="text-slate-400 hover:text-white transition p-1 text-sm font-bold">✕ 閉じる</button>
             </div>
@@ -471,50 +473,19 @@
                     <!-- v1.9 -->
                     <!-- v2.0 -->
                     <!-- v2.1 -->
-                    <!-- 最新版 -->
+                    <!-- v6.9に機能を集約した最新版 -->
                     <div class="bg-slate-900/60 p-4 rounded-lg border border-emerald-500/40 shadow">
                         <div class="flex items-center justify-between mb-2">
                             <span class="text-xs sm:text-sm font-black text-emerald-400 flex items-center gap-1.5">
-                                <span class="bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded border border-emerald-500/30">v7.2</span>
-                                🔤 文字サイズ・コントラストとチャコール配色を改善
+                                <span class="bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded border border-emerald-500/30">v6.9</span>
+                                ☰ メニュー・表示設定・テーマと文字の見やすさをまとめて改善
                             </span>
                             <span class="text-[10px] text-emerald-400 font-mono font-bold">LATEST</span>
                         </div>
                         <ul class="space-y-1.5 list-disc list-inside text-xs text-slate-300">
-                            <li>小さな文字を少し大きくし、薄く見えやすい文字色のコントラストを強化。ブラックは黒一色ではなく、目にやさしいチャコール系に調整しました。</li>
-                        </ul>
-                    </div>
-                    <div class="bg-slate-900/40 p-4 rounded-lg border border-slate-700/60 shadow">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="text-xs sm:text-sm font-bold text-slate-300 flex items-center gap-1.5">
-                                <span class="bg-slate-800 text-slate-400 px-2 py-0.5 rounded border border-slate-600">v7.1</span>
-                                🌗 目にやさしいテーマ配色とちらつき抑制
-                            </span>
-                        </div>
-                        <ul class="space-y-1.5 list-disc list-inside text-xs text-slate-300">
-                            <li>ライトはまぶしさを抑えた薄いグレー、ブラックは真っ黒と真っ白を避けた配色に調整。点滅アニメーションを止め、起動時のテーマちらつきも防ぎます。</li>
-                        </ul>
-                    </div>
-                    <div class="bg-slate-900/40 p-4 rounded-lg border border-slate-700/60 shadow">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="text-xs sm:text-sm font-bold text-slate-300 flex items-center gap-1.5">
-                                <span class="bg-slate-800 text-slate-400 px-2 py-0.5 rounded border border-slate-600">v7.0</span>
-                                🎨 システム・ライト・ブラックのテーマ切替
-                            </span>
-                        </div>
-                        <ul class="space-y-1.5 list-disc list-inside text-xs text-slate-300">
-                            <li>左上メニューの表示設定から、端末設定に合わせる／ライト／ブラックを選択できます。選択はこのブラウザに保存されます。</li>
-                        </ul>
-                    </div>
-                    <div class="bg-slate-900/40 p-4 rounded-lg border border-slate-700/60 shadow">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="text-xs sm:text-sm font-bold text-slate-300 flex items-center gap-1.5">
-                                <span class="bg-slate-800 text-slate-400 px-2 py-0.5 rounded border border-slate-600">v6.9</span>
-                                ☰ 左上メニューに機能・設定を集約
-                            </span>
-                        </div>
-                        <ul class="space-y-1.5 list-disc list-inside text-xs text-slate-300">
-                            <li>地域ウォッチ、津波アラート音、自動読み上げ、画面常時ON、全画面、訓練、ヘルプを左上の三本線メニューに整理しました。監視状態・速報表示は画面に残します。</li>
+                            <li>地域ウォッチ、通知・画面設定、訓練、ヘルプなどを左上メニューに集約しました。</li>
+                            <li>システム／ライト／ブラックのテーマ選択と設定保存に対応。ライトは低グレア、ブラックはチャコール系とし、点滅や起動時のちらつきを抑えました。</li>
+                            <li>小さな文字を少し大きくし、文字色のコントラストを調整。ライト時の緑文字も読みやすい濃い緑にしました。</li>
                         </ul>
                     </div>
                     <div class="bg-slate-900/40 p-4 rounded-lg border border-slate-700/60 shadow">
@@ -1461,7 +1432,7 @@
                     <button onclick="runDemoScenario('quake')" class="demo-fire">地震</button>
                 </div>
                 <p class="drawer-section-title mt-5">ヘルプ</p>
-                <button onclick="closeAppDrawer();openModal('changelog')" class="drawer-action">✨ アップデート履歴 <span class="drawer-action-note">v7.2</span></button>
+                <button onclick="closeAppDrawer();openModal('changelog')" class="drawer-action">✨ アップデート履歴 <span class="drawer-action-note">v6.9</span></button>
                 <button onclick="closeAppDrawer();openModal('guide')" class="drawer-action mt-2">ℹ️ 情報取得元・利用案内</button>
                 <button onclick="closeAppDrawer();readAloud()" class="drawer-action mt-2">🔊 現在の地震情報を読み上げ</button>
             </div>
@@ -6189,5 +6160,5 @@
             }, 60 * 1000);
         };
     </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6cc594d5b6f9691',t:'MTc5Nzc0NTYwOQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6cc594d5b6f9691',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6cc61cc3ce22ea4',t:'MTc5Nzc0NTk1Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6cc61cc3ce22ea4',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
