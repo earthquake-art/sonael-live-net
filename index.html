@@ -44,18 +44,10 @@
         @media (max-width: 639px) {
             /* ログ欄はスマホでは独立した行にして全幅で読めるようにする */
             #lastAlertText { flex: 1 0 100%; order: 50; border-top: 1px dashed #334155; padding-top: 3px; margin-top: 1px; }
-            #monitorControls.folded { display: none !important; }
-            #monitorControls:not(.folded) {
-                order: 99; display: flex; flex-wrap: wrap; align-items: center;
-                gap: 6px; width: 100%; padding-top: 5px; margin-top: 2px;
-                border-top: 1px dashed #334155;
-            }
         }
         @media (min-width: 640px) {
-            #mobileFoldBtn { display: none !important; }
         }
         /* ヘッダー内で潰れないよう明示的にサイズ固定 */
-        #mobileFoldBtn { flex: 0 0 auto; min-width: 28px; min-height: 28px; width: 28px; height: 28px; }
         #manualRefreshBtn { flex: 0 0 auto; min-width: 28px; min-height: 28px; width: 28px; height: 28px; }
         @media (min-width: 640px) {
             #manualRefreshBtn { min-width: 36px; min-height: 36px; width: 36px; height: 36px; }
@@ -84,6 +76,69 @@
         .monitor-toggle:hover { border-color: #64748b; color: #e2e8f0; }
         .monitor-toggle[data-on="true"] { color: #34d399; border-color: #10b981; background: #052e22; box-shadow: 0 0 10px rgba(16, 185, 129, 0.35); }
         .monitor-toggle-demo[data-on="true"] { color: #fda4af; border-color: #f43f5e; background: #4c0519; box-shadow: 0 0 10px rgba(244, 63, 94, 0.4); }
+        html[data-theme="light"], html[data-theme="light"] body { background:#f1f5f9 !important; color:#0f172a !important; color-scheme:light; }
+        html[data-theme="light"] [class*="bg-slate-950"] { background-color:#e2e8f0 !important; }
+        html[data-theme="light"] [class*="bg-slate-900"] { background-color:#f8fafc !important; }
+        html[data-theme="light"] [class*="bg-slate-800"] { background-color:#e2e8f0 !important; }
+        html[data-theme="light"] [class*="bg-slate-700"] { background-color:#cbd5e1 !important; }
+        html[data-theme="light"] [class*="bg-slate-600"] { background-color:#94a3b8 !important; }
+        html[data-theme="light"] [class*="text-slate-100"], html[data-theme="light"] [class*="text-slate-200"] { color:#0f172a !important; }
+        html[data-theme="light"] [class*="text-slate-300"] { color:#334155 !important; }
+        html[data-theme="light"] [class*="text-slate-400"] { color:#475569 !important; }
+        html[data-theme="light"] [class*="text-slate-500"] { color:#64748b !important; }
+        html[data-theme="light"] [class*="text-slate-600"] { color:#64748b !important; }
+        html[data-theme="light"] [class~="text-white"] { color:#0f172a !important; }
+        html[data-theme="light"] [class*="border-slate-"] { border-color:#cbd5e1 !important; }
+        html[data-theme="light"] .dark-surface { background:#fff !important; border-color:#cbd5e1 !important; }
+        html[data-theme="light"] .app-drawer-panel { background:#f8fafc; border-color:#cbd5e1; }
+        html[data-theme="light"] .app-drawer-head, html[data-theme="light"] .app-drawer-foot { background:#e2e8f0; border-color:#cbd5e1; }
+        html[data-theme="light"] .drawer-action { background:#fff; border-color:#cbd5e1; color:#0f172a; }
+        html[data-theme="light"] .drawer-action:hover { background:#e2e8f0; }
+        html[data-theme="light"] .drawer-section-title { color:#475569; }
+        html[data-theme="light"] .drawer-hint { color:#64748b; }
+        html[data-theme="light"] #searchInput { background:#fff !important; color:#0f172a !important; border-color:#94a3b8 !important; }
+        html[data-theme="light"] .intensity-7, html[data-theme="light"] .intensity-6plus, html[data-theme="light"] .intensity-6minus, html[data-theme="light"] .intensity-4, html[data-theme="light"] .intensity-3, html[data-theme="light"] .intensity-1 { color:#fff !important; }
+        html[data-theme="black"], html[data-theme="black"] body { background:#000 !important; color:#f8fafc !important; color-scheme:dark; }
+        html[data-theme="black"] [class*="bg-slate-950"], html[data-theme="black"] [class*="bg-slate-900"] { background-color:#050505 !important; }
+        html[data-theme="black"] [class*="bg-slate-800"] { background-color:#0a0a0a !important; }
+        html[data-theme="black"] [class*="bg-slate-700"] { background-color:#111 !important; }
+        html[data-theme="black"] [class*="bg-slate-600"] { background-color:#18181b !important; }
+        html[data-theme="black"] [class*="border-slate-"] { border-color:#27272a !important; }
+        html[data-theme="black"] .dark-surface, html[data-theme="black"] .app-drawer-panel { background:#050505 !important; border-color:#27272a !important; }
+        html[data-theme="black"] .app-drawer-head, html[data-theme="black"] .app-drawer-foot { background:#080808 !important; border-color:#27272a !important; }
+        html[data-theme="black"] .drawer-action { background:#0a0a0a; border-color:#27272a; }
+        html[data-theme="black"] #searchInput { background:#050505 !important; border-color:#27272a !important; }
+        .theme-setting { cursor:default; }
+        .theme-setting select { max-width:175px; padding:5px 7px; border:1px solid #475569; border-radius:7px; background:#0f172a; color:#e2e8f0; font-size:11px; }
+        html[data-theme="light"] .theme-setting select { background:#fff; color:#0f172a; border-color:#94a3b8; }
+        html[data-theme="black"] .theme-setting select { background:#050505; color:#f8fafc; border-color:#27272a; }
+        #appDrawer { display:none; position:fixed; inset:0; z-index:95; }
+        #appDrawer.open { display:block; }
+        .app-drawer-backdrop { position:absolute; inset:0; background:rgba(2,6,23,.68); backdrop-filter:blur(2px); }
+        .app-drawer-panel { position:absolute; inset:0 auto 0 0; display:flex; flex-direction:column; width:min(88vw,360px); background:#0f172a; border-right:1px solid #334155; box-shadow:16px 0 44px rgba(0,0,0,.38); transform:translateX(-102%); transition:transform .22s ease; }
+        #appDrawer.open .app-drawer-panel { transform:translateX(0); }
+        .app-drawer-head { display:flex; align-items:center; justify-content:space-between; padding:16px; border-bottom:1px solid #334155; background:#111c30; }
+        .app-drawer-body { flex:1; overflow-y:auto; padding:16px; }
+        .app-drawer-foot { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:12px 16px; border-top:1px solid #334155; color:#64748b; font-size:10px; }
+        .app-drawer-foot button { color:#cbd5e1; border:1px solid #475569; border-radius:7px; padding:5px 10px; font-weight:700; }
+        .drawer-section-title { margin-bottom:8px; color:#94a3b8; font-size:10px; font-weight:900; letter-spacing:.08em; text-transform:uppercase; }
+        .drawer-action { display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; min-height:40px; padding:9px 10px; border:1px solid #334155; border-radius:9px; background:#172338; color:#e2e8f0; text-align:left; font-size:12px; font-weight:750; }
+        .drawer-action:hover { background:#1e293b; border-color:#475569; }
+        .drawer-action-note { flex:0 0 auto; color:#7dd3fc; font-size:10px; }
+        .drawer-control-grid { display:grid; grid-template-columns:1fr; gap:7px; }
+        .drawer-control-grid .monitor-toggle { display:flex; align-items:center; width:100%; min-height:38px; padding:7px 10px; border-radius:8px; text-align:left; font-size:11px; }
+        .drawer-control-grid .monitor-toggle[data-on="true"] { background:#052e22; }
+        .drawer-control-grid .monitor-toggle-demo[data-on="true"] { background:#4c0519; }
+        .drawer-hint { margin-top:8px; color:#64748b; font-size:10px; line-height:1.5; }
+        .drawer-demo-controls { flex-wrap:wrap; gap:6px; margin-top:8px; padding:9px; border:1px dashed #9f1239; border-radius:8px; background:rgba(76,5,25,.25); }
+        body.drawer-open { overflow:hidden !important; }
+        @media (prefers-reduced-motion: reduce) { .app-drawer-panel { transition:none; } }
+        #regionWatchModal { z-index:110; }
+        #regionWatchButton.region-watch-on { color:#7dd3fc; border-color:#0284c7; background:#082f49; }
+        .region-watch-tag { display:inline-flex; align-items:center; border:1px solid rgba(56,189,248,.45); background:rgba(14,116,144,.25); color:#bae6fd; font-size:9px; line-height:1.3; padding:1px 5px; border-radius:5px; margin-left:3px; white-space:nowrap; }
+        .region-watch-choice { display:flex; align-items:center; gap:7px; padding:7px 8px; border:1px solid #334155; border-radius:7px; background:#0f172a; color:#cbd5e1; font-size:11px; cursor:pointer; }
+        .region-watch-choice.selected { border-color:#0284c7; background:#082f49; color:#e0f2fe; }
+        .region-watch-choice input { accent-color:#0284c7; width:14px; height:14px; flex:0 0 auto; }
         .demo-fire {
             font-family: inherit; font-size: 9px; font-weight: 800; padding: 2px 8px; border-radius: 6px;
             border: 1px dashed #f43f5e; color: #fda4af; background: rgba(244, 63, 94, 0.08); cursor: pointer; transition: all 0.15s;
@@ -94,6 +149,7 @@
         .aft-s5w { background:#fde68a; color:#0f172a; }
         .aft-s4  { background:#d9f99d; color:#0f172a; }
         .aft-other { background:#475569; color:#e2e8f0; }
+
     </style>
 </head>
 <body class="antialiased">
@@ -102,6 +158,10 @@
 
     <header class="bg-slate-800 border-b border-slate-700 flex-shrink-0 z-40 shadow-md">
         <div class="max-w-[1600px] mx-auto px-3 sm:px-4 py-1.5 sm:py-2.5 flex flex-wrap justify-between items-center gap-x-2 gap-y-1">
+            <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+                <button id="menuButton" onclick="openAppDrawer()" aria-expanded="false" aria-controls="appDrawer" aria-label="メニューを開く" class="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-lg border border-slate-600 bg-slate-900 hover:bg-slate-700 text-slate-200 flex items-center justify-center" title="機能・設定メニュー">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
             <div class="flex items-center space-x-2 sm:space-x-3 min-w-0">
                 <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-red-600 via-rose-500 to-amber-500 flex items-center justify-center shadow-lg border border-white/20 shrink-0">
                     <svg class="w-5 h-5 sm:w-6 sm:h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -114,7 +174,7 @@
                     <div class="flex items-center gap-1.5 sm:gap-2 mb-0.5">
                         <h1 class="text-base sm:text-lg md:text-xl font-black tracking-tight text-white truncate">ソナエール</h1>
                         <span class="text-[9px] sm:text-[10px] font-extrabold px-1.5 sm:px-2 py-0.5 rounded-full bg-red-600 text-white tracking-wider border border-red-400 shadow-sm animate-pulse shrink-0">LIVE</span>
-                        <button id="versionBadge" onclick="openModal('changelog')" class="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-700 text-emerald-400 border border-emerald-500/40 hover:bg-slate-600 transition shrink-0">v6.7</button>
+                        <button id="versionBadge" onclick="openModal('changelog')" class="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-700 text-emerald-400 border border-emerald-500/40 hover:bg-slate-600 transition shrink-0">v7.0</button>
                     </div>
                     <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
                         <!-- 緑のリアルタイム時計 -->
@@ -125,14 +185,11 @@
                     </div>
                 </div>
             </div>
+            </div>
             
             <div class="flex items-center gap-1 sm:gap-2.5 shrink-0 justify-end">
                 <button onclick="manualRefresh()" id="manualRefreshBtn" title="今すぐ最新データを取得" class="bg-slate-900 hover:bg-slate-700 active:scale-95 border border-slate-600 text-emerald-400 w-7 h-7 sm:w-9 sm:h-9 rounded-lg text-xs sm:text-sm font-bold transition flex items-center justify-center shadow">🔄</button>
-                <!-- スマホ用: モニターバーのトグルをここに収納 -->
-                <button id="mobileFoldBtn" onclick="toggleMobileFold()" aria-expanded="false" aria-controls="monitorControls" title="監視スイッチ（音・読上・常時ON・全画面）を開閉" class="sm:hidden w-7 h-7 rounded-lg text-slate-300 bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-600 flex items-center justify-center shadow relative shrink-0">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>
-                    <span id="foldBadge" class="hidden absolute -top-1 -right-1 min-w-[14px] h-[14px] px-0.5 rounded-full bg-emerald-500 text-slate-900 text-[9px] font-black leading-[14px] text-center">0</span>
-                </button>
+
                 <div class="flex items-center gap-1 bg-slate-900 border border-slate-600 rounded-lg px-2 py-1 sm:py-1.5 shadow h-8 sm:h-9">
                     <span id="updateDot" class="w-2 h-2 rounded-full bg-emerald-400 inline-block transition-all duration-200"></span>
                     <span id="countdownLabel" class="text-[10px] text-emerald-400 font-mono font-bold min-w-[52px] sm:min-w-[64px] text-right">WS 接続中…</span>
@@ -143,9 +200,6 @@
                         <option value="60000" class="bg-slate-800 text-white">60秒</option>
                     </select>
                 </div>
-                <button onclick="readAloud()" class="hidden md:flex bg-slate-700 hover:bg-slate-600 border border-slate-600 text-slate-200 px-3 py-1.5 rounded-lg text-xs md:text-sm font-bold transition items-center gap-1.5 shadow h-9">
-                    <span>🔊</span><span>音声読上</span>
-                </button>
             </div>
         </div>
     </header>
@@ -163,20 +217,7 @@
             <span id="eewStateBadge" class="shrink-0 text-slate-400" title="緊急地震速報（警報・予報）の発表状況">EEW <span id="eewStateValue" class="text-slate-400 font-bold">なし</span></span>
             <span id="lastAlertText" class="text-slate-500 min-w-0 flex-1 basis-[36rem] max-w-full break-words leading-tight" title="最新のアラートログ">監視を開始しています…</span>
             <span class="flex-1"></span>
-            <span id="monitorControls" class="contents sm:contents">
-            <button id="chimeToggleBtn" onclick="toggleChime()" data-on="true" class="monitor-toggle shrink-0" title="津波警報・大津波警報のアラート音（Web Audio）のON/OFF">🔔 音</button>
-            <button id="autoSpeakToggleBtn" onclick="toggleAutoSpeak()" data-on="false" class="monitor-toggle shrink-0" title="津波警報・大津波警報の自動音声読上げ">📣 読上</button>
-            <button id="wakeLockToggleBtn" onclick="toggleWakeLock()" data-on="false" class="monitor-toggle shrink-0" title="画面スリープ防止（Wake Lock API）">🔆 常時ON</button>
-            <button id="fullscreenToggleBtn" onclick="toggleFullscreen()" data-on="false" class="monitor-toggle shrink-0" title="フルスクリーン表示の切替">⛶ 全画面</button>
-            <button id="demoModeBtn" onclick="toggleDemoMode()" data-on="false" class="monitor-toggle monitor-toggle-demo shrink-0" title="訓練モード: テスト用のEEW/津波/地震を手動発報できます（実報とは無関係です）">🧪 訓練</button>
-            </span>
-            <span id="demoControls" style="display:none" class="items-center gap-1 shrink-0">
-                <button onclick="runDemoScenario('eew')" class="demo-fire" title="訓練: 緊急地震速報（警報）電文を注入（画面には出ず、裏側で551との相関処理のみ行います）">EEW</button>
-                <button onclick="runDemoScenario('eew-cancel')" class="demo-fire" title="訓練: 緊急地震速報（警報）の取消電文を注入（裏側処理）">EEW取消</button>
-                <button onclick="runDemoScenario('eew-forecast')" class="demo-fire" title="訓練: EEW予報を注入（554検知＋地震電文を連続注入し、詳細画面の「緊急地震速報」欄に「【予報】（受信済）」と表示します）">EEW予報</button>
-                <button onclick="runDemoScenario('tsunami')" class="demo-fire" title="訓練: 津波警報(宮城県3m)・注意報を発報">津波</button>
-                <button onclick="runDemoScenario('quake')" class="demo-fire" title="訓練: デモ地震(福島県沖 M5.5 最大震度4)を発報">地震</button>
-            </span>
+
         </div>
     </div>
     <!-- ▲▲▲ v1.3 常時表示モニターバー ▲▲▲ -->
@@ -238,6 +279,7 @@
                         <span id="detailTsunami" class="font-semibold text-slate-200 text-xs sm:text-sm leading-snug block">---</span>
                     </div>
                 </div>
+                <p id="detailRegionWatch" class="hidden mt-2 rounded-lg border border-sky-500/30 bg-sky-500/10 px-2.5 py-1.5 text-[10px] sm:text-xs font-bold text-sky-200 leading-relaxed"></p>
                 <div id="detailFreeComment" class="hidden mt-2 text-[10px] sm:text-[11px] text-sky-200/90 bg-sky-500/5 border border-sky-500/20 rounded-lg px-2.5 py-1.5 leading-relaxed"></div>
             </section>
 
@@ -326,7 +368,7 @@
         <div class="max-w-[1600px] mx-auto px-4 flex justify-center items-center gap-4 text-xs font-bold flex-wrap">
             <button onclick="openModal('guide')" class="text-slate-400 hover:text-white transition underline decoration-slate-600 underline-offset-4">利用規約・ガイドライン・情報取得元</button>
             <span class="text-slate-600">|</span>
-            <button onclick="openModal('changelog')" class="text-emerald-400 hover:text-emerald-300 transition underline decoration-emerald-600/50 underline-offset-4 flex items-center gap-1">✨ アップデート履歴 (v6.7)</button>
+            <button onclick="openModal('changelog')" class="text-emerald-400 hover:text-emerald-300 transition underline decoration-emerald-600/50 underline-offset-4 flex items-center gap-1">✨ アップデート履歴 (v7.0)</button>
         </div>
     </footer>
 
@@ -336,7 +378,7 @@
             <div class="p-3 sm:p-4 border-b border-slate-700 flex justify-between items-center bg-slate-900 shrink-0">
                 <div class="flex items-center gap-2 sm:gap-4">
                     <button id="tabBtnGuide" onclick="switchModalTab('guide')" class="pb-1 text-xs sm:text-sm font-bold border-b-2 border-emerald-400 text-emerald-400 flex items-center gap-1.5 transition">🛡️ 利用規約・ガイドライン・取得元</button>
-                    <button id="tabBtnChange" onclick="switchModalTab('changelog')" class="pb-1 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-1.5 transition">✨ 履歴 (v6.7)</button>
+                    <button id="tabBtnChange" onclick="switchModalTab('changelog')" class="pb-1 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-1.5 transition">✨ 履歴 (v7.0)</button>
                 </div>
                 <button onclick="closeModal()" class="text-slate-400 hover:text-white transition p-1 text-sm font-bold">✕ 閉じる</button>
             </div>
@@ -408,10 +450,43 @@
                     <div class="bg-slate-900/60 p-4 rounded-lg border border-emerald-500/40 shadow">
                         <div class="flex items-center justify-between mb-2">
                             <span class="text-xs sm:text-sm font-black text-emerald-400 flex items-center gap-1.5">
-                                <span class="bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded border border-emerald-500/30">v6.7</span>
-                                🛰️ 気象庁の長期XML一覧も照合
+                                <span class="bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded border border-emerald-500/30">v7.0</span>
+                                🎨 システム・ライト・ブラックのテーマ切替
                             </span>
                             <span class="text-[10px] text-emerald-400 font-mono font-bold">LATEST</span>
+                        </div>
+                        <ul class="space-y-1.5 list-disc list-inside text-xs text-slate-300">
+                            <li>左上メニューの表示設定から、端末設定に合わせる／ライト／ブラックを選択できます。選択はこのブラウザに保存されます。</li>
+                        </ul>
+                    </div>
+                    <div class="bg-slate-900/40 p-4 rounded-lg border border-slate-700/60 shadow">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs sm:text-sm font-bold text-slate-300 flex items-center gap-1.5">
+                                <span class="bg-slate-800 text-slate-400 px-2 py-0.5 rounded border border-slate-600">v6.9</span>
+                                ☰ 左上メニューに機能・設定を集約
+                            </span>
+                        </div>
+                        <ul class="space-y-1.5 list-disc list-inside text-xs text-slate-300">
+                            <li>地域ウォッチ、津波アラート音、自動読み上げ、画面常時ON、全画面、訓練、ヘルプを左上の三本線メニューに整理しました。監視状態・速報表示は画面に残します。</li>
+                        </ul>
+                    </div>
+                    <div class="bg-slate-900/40 p-4 rounded-lg border border-slate-700/60 shadow">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs sm:text-sm font-bold text-slate-300 flex items-center gap-1.5">
+                                <span class="bg-slate-800 text-slate-400 px-2 py-0.5 rounded border border-slate-600">v6.8</span>
+                                📍 地域ウォッチ
+                            </span>
+                        </div>
+                        <ul class="space-y-1.5 list-disc list-inside text-xs text-slate-300">
+                            <li>都道府県を複数登録すると、その地域で震度が観測された地震に印を表示。通知や警告音は出さず、通常の一覧・詳細画面に控えめに追加します。</li>
+                        </ul>
+                    </div>
+                    <div class="bg-slate-900/40 p-4 rounded-lg border border-slate-700/60 shadow">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs sm:text-sm font-bold text-slate-300 flex items-center gap-1.5">
+                                <span class="bg-slate-800 text-slate-400 px-2 py-0.5 rounded border border-slate-600">v6.7</span>
+                                🛰️ 気象庁の長期XML一覧も照合
+                            </span>
                         </div>
                         <ul class="space-y-1.5 list-disc list-inside text-xs text-slate-300">
                             <li>気象庁の短期一覧に載らない震源要素更新（VXSE61）も取りこぼさないよう、長期一覧（eqvol_l.xml）も取得・照合します。</li>
@@ -1304,6 +1379,70 @@
         </div>
     </div>
 
+    <div id="appDrawer" class="app-drawer" aria-hidden="true">
+        <div class="app-drawer-backdrop" onclick="closeAppDrawer()"></div>
+        <aside class="app-drawer-panel" role="dialog" aria-modal="true" aria-label="機能・設定メニュー">
+            <div class="app-drawer-head">
+                <div><p class="text-[9px] font-bold tracking-widest text-emerald-400">SONAERU LIVE</p><h2 class="text-lg font-black text-white">機能・設定</h2></div>
+                <button id="drawerCloseButton" onclick="closeAppDrawer()" aria-label="メニューを閉じる" class="w-8 h-8 rounded-lg border border-slate-600 text-slate-300 hover:bg-slate-700">✕</button>
+            </div>
+            <div class="app-drawer-body">
+                <p class="drawer-section-title">表示設定</p>
+                <label class="drawer-action theme-setting"><span>🎨 テーマ</span>
+                    <select id="themeSelect" onchange="changeTheme(this.value)" aria-label="テーマを選択">
+                        <option value="system">システムに合わせる</option>
+                        <option value="light">ライト</option>
+                        <option value="black">ブラック</option>
+                    </select>
+                </label>
+                <p class="drawer-section-title mt-5">地域・注目</p>
+                <button id="regionWatchButton" onclick="openRegionWatchModal()" title="地域ウォッチする都道府県を選択" class="drawer-action region-watch-action"><span>📍 地域ウォッチ</span><span id="regionWatchStatus" class="drawer-action-note">未設定</span></button>
+                <p class="drawer-section-title mt-5">通知・画面設定</p>
+                <div id="monitorControls" class="drawer-control-grid">
+                    <button id="chimeToggleBtn" onclick="toggleChime()" data-on="true" class="monitor-toggle" title="津波警報・大津波警報のアラート音（Web Audio）のON/OFF">🔔 津波アラート音</button>
+                    <button id="autoSpeakToggleBtn" onclick="toggleAutoSpeak()" data-on="false" class="monitor-toggle" title="津波警報・大津波警報の自動音声読上げ">📣 自動読み上げ</button>
+                    <button id="wakeLockToggleBtn" onclick="toggleWakeLock()" data-on="false" class="monitor-toggle" title="画面スリープ防止（Wake Lock API）">🔆 画面を常時ON</button>
+                    <button id="fullscreenToggleBtn" onclick="toggleFullscreen()" data-on="false" class="monitor-toggle" title="フルスクリーン表示の切替">⛶ 全画面表示</button>
+                    <button id="demoModeBtn" onclick="toggleDemoMode()" data-on="false" class="monitor-toggle monitor-toggle-demo" title="訓練モード: テスト用のEEW/津波/地震を手動発報できます（実報とは無関係です）">🧪 訓練モード</button>
+                </div>
+                <p class="drawer-hint">音・読み上げは津波警報時のみ動作します。訓練は実際の発表情報とは無関係です。</p>
+                <div id="demoControls" class="drawer-demo-controls" style="display:none">
+                    <button onclick="runDemoScenario('eew')" class="demo-fire">EEW警報</button>
+                    <button onclick="runDemoScenario('eew-cancel')" class="demo-fire">警報取消</button>
+                    <button onclick="runDemoScenario('eew-forecast')" class="demo-fire">EEW予報</button>
+                    <button onclick="runDemoScenario('tsunami')" class="demo-fire">津波</button>
+                    <button onclick="runDemoScenario('quake')" class="demo-fire">地震</button>
+                </div>
+                <p class="drawer-section-title mt-5">ヘルプ</p>
+                <button onclick="closeAppDrawer();openModal('changelog')" class="drawer-action">✨ アップデート履歴 <span class="drawer-action-note">v7.0</span></button>
+                <button onclick="closeAppDrawer();openModal('guide')" class="drawer-action mt-2">ℹ️ 情報取得元・利用案内</button>
+                <button onclick="closeAppDrawer();readAloud()" class="drawer-action mt-2">🔊 現在の地震情報を読み上げ</button>
+            </div>
+            <div class="app-drawer-foot"><span>設定はこのブラウザに保存されます</span><button onclick="closeAppDrawer()">閉じる</button></div>
+        </aside>
+    </div>
+
+    <div id="regionWatchModal" class="fixed inset-0 z-[110] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4" onclick="if(event.target===this)closeRegionWatchModal()">
+        <section class="w-full max-w-2xl max-h-[90vh] overflow-hidden rounded-xl border border-slate-600 bg-slate-800 shadow-2xl flex flex-col" role="dialog" aria-modal="true" aria-labelledby="regionWatchTitle">
+            <div class="flex items-center justify-between gap-3 border-b border-slate-700 bg-slate-900 px-4 py-3">
+                <h2 id="regionWatchTitle" class="font-black text-slate-100">📍 地域ウォッチ</h2>
+                <button onclick="closeRegionWatchModal()" class="rounded-lg px-2 py-1 text-slate-400 hover:bg-slate-700 hover:text-white" aria-label="閉じる">✕</button>
+            </div>
+            <div class="overflow-y-auto p-4">
+                <p class="text-xs leading-relaxed text-slate-300">登録した都道府県で震度が観測された地震に目印を表示します。震源の場所ではなく、各地の観測震度で判定します。通知音やポップアップは出しません。</p>
+                <p id="regionWatchDraftCount" class="mt-3 mb-2 text-[11px] font-bold text-sky-300">0県を選択中</p>
+                <div id="regionWatchChoices" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5"></div>
+            </div>
+            <div class="flex items-center justify-between gap-3 border-t border-slate-700 bg-slate-900 px-4 py-3">
+                <button onclick="clearRegionWatchDraft()" class="text-xs font-bold text-slate-400 hover:text-white">選択をクリア</button>
+                <div class="flex gap-2">
+                    <button onclick="closeRegionWatchModal()" class="rounded-lg border border-slate-600 px-3 py-2 text-xs font-bold text-slate-300 hover:bg-slate-700">キャンセル</button>
+                    <button onclick="saveRegionWatchPrefs()" class="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-black text-white hover:bg-emerald-500">保存</button>
+                </div>
+            </div>
+        </section>
+    </div>
+
     <script>
         const SCALE_MAP = {
             70: { label: "震度7", cls: "intensity-7" },
@@ -1338,6 +1477,96 @@
         function getPrefIndex(prefName) {
             const idx = PREF_ORDER.indexOf(prefName);
             return idx === -1 ? 999 : idx;
+        }
+
+        const REGION_WATCH_KEY = 'sonaeru_region_watch_v1';
+        function loadRegionWatchPrefs() {
+            try {
+                const raw = safeStorageGet(REGION_WATCH_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed.filter(p => PREF_ORDER.includes(p)) : [];
+            } catch (e) { return []; }
+        }
+        let watchedPrefectures = loadRegionWatchPrefs();
+        let regionWatchDraft = [];
+        function updateRegionWatchButton() {
+            const btn = document.getElementById('regionWatchButton');
+            if (!btn) return;
+            const status = document.getElementById('regionWatchStatus');
+            if (watchedPrefectures.length === 0) {
+                if (status) status.textContent = '未設定';
+                btn.classList.remove('region-watch-on');
+                btn.title = '地域ウォッチする都道府県を選択';
+            } else {
+                if (status) status.textContent = watchedPrefectures.length + '県設定中';
+                btn.classList.add('region-watch-on');
+                btn.title = '登録地域：' + watchedPrefectures.join('、') + '（クリックして変更）';
+            }
+        }
+        function renderRegionWatchChoices() {
+            const host = document.getElementById('regionWatchChoices');
+            if (!host) return;
+            host.innerHTML = PREF_ORDER.map(function (pref) {
+                const checked = regionWatchDraft.includes(pref);
+                return '<label class="region-watch-choice' + (checked ? ' selected' : '') + '">'
+                    + '<input type="checkbox" value="' + pref + '" ' + (checked ? 'checked' : '')
+                    + ' onchange="toggleRegionWatchDraft(this)">'
+                    + '<span>' + pref + '</span></label>';
+            }).join('');
+            const count = document.getElementById('regionWatchDraftCount');
+            if (count) count.textContent = regionWatchDraft.length + '県を選択中';
+        }
+        function toggleRegionWatchDraft(input) {
+            if (input.checked && !regionWatchDraft.includes(input.value)) regionWatchDraft.push(input.value);
+            if (!input.checked) regionWatchDraft = regionWatchDraft.filter(p => p !== input.value);
+            renderRegionWatchChoices();
+        }
+        function clearRegionWatchDraft() {
+            regionWatchDraft = [];
+            renderRegionWatchChoices();
+        }
+        function openRegionWatchModal() {
+            closeAppDrawer();
+            regionWatchDraft = watchedPrefectures.slice();
+            renderRegionWatchChoices();
+            const modal = document.getElementById('regionWatchModal');
+            if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+        }
+        function closeRegionWatchModal() {
+            const modal = document.getElementById('regionWatchModal');
+            if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+        }
+        function getRegionWatchHits(item) {
+            if (!item || !watchedPrefectures.length || !Array.isArray(item.pointsData)) return [];
+            const selected = new Set(watchedPrefectures);
+            const maxByPref = Object.create(null);
+            for (const group of item.pointsData) {
+                for (const entry of (group.prefectures || [])) {
+                    if (!selected.has(entry.prefName)) continue;
+                    const scale = group.scaleValue == null ? -1 : group.scaleValue;
+                    if (maxByPref[entry.prefName] == null || scale > maxByPref[entry.prefName]) maxByPref[entry.prefName] = scale;
+                }
+            }
+            return Object.keys(maxByPref).sort((a,b) => getPrefIndex(a)-getPrefIndex(b)).map(pref => ({
+                prefName: pref,
+                scaleValue: maxByPref[pref],
+                scaleLabel: (SCALE_MAP[maxByPref[pref]] || {label:'震度不明'}).label
+            }));
+        }
+        function renderRegionWatchTag(item) {
+            const hits = getRegionWatchHits(item);
+            if (!hits.length) return '';
+            const shown = hits.slice(0, 2).map(h => h.prefName + ' ' + h.scaleLabel).join('・');
+            const rest = hits.length > 2 ? ' +' + (hits.length - 2) : '';
+            return '<span class="region-watch-tag">📍 ' + shown + rest + '</span>';
+        }
+        function saveRegionWatchPrefs() {
+            watchedPrefectures = PREF_ORDER.filter(p => regionWatchDraft.includes(p));
+            safeStorageSet(REGION_WATCH_KEY, JSON.stringify(watchedPrefectures));
+            updateRegionWatchButton();
+            closeRegionWatchModal();
+            filterList();
+            if (currentSelectedId) selectEarthquake(currentSelectedId, true);
         }
 
         // ===== 気象庁の公表一覧を最新化する（起動時＋定期）=====
@@ -2768,8 +2997,33 @@
                 });
         }
 
+        function openAppDrawer() {
+            const drawer = document.getElementById('appDrawer');
+            const button = document.getElementById('menuButton');
+            if (!drawer) return;
+            drawer.classList.add('open');
+            drawer.setAttribute('aria-hidden', 'false');
+            if (button) button.setAttribute('aria-expanded', 'true');
+            document.body.classList.add('drawer-open');
+            const close = document.getElementById('drawerCloseButton');
+            if (close) close.focus();
+        }
+        function closeAppDrawer() {
+            const drawer = document.getElementById('appDrawer');
+            const button = document.getElementById('menuButton');
+            if (!drawer) return;
+            drawer.classList.remove('open');
+            drawer.setAttribute('aria-hidden', 'true');
+            if (button) { button.setAttribute('aria-expanded', 'false'); button.focus(); }
+            document.body.classList.remove('drawer-open');
+        }
+
         function initApp() {
             try {
+                initializeTheme();
+                document.addEventListener('keydown', function (event) {
+                    if (event.key === 'Escape' && document.getElementById('appDrawer').classList.contains('open')) closeAppDrawer();
+                });
                 window.scrollTo(0, 0);
                 syncStandardTime();
                 setInterval(syncStandardTime, 60000);
@@ -2793,6 +3047,7 @@
                 document.addEventListener('webkitfullscreenchange', refreshFullscreenUI);
 
                 loadMonitorSettings();
+                updateRegionWatchButton();
                 refreshMonitorToggles();
                 renderTsunamiPanel();
                 expandCompactData();
@@ -3276,6 +3531,7 @@
                     if (item.isHistorical && !item.parentId) {
                         tags += '<span class="text-[9px] bg-slate-600 px-1.5 py-0.5 rounded text-slate-100 ml-1">本震</span>';
                     }
+                    if (!item.isHistorical) tags += renderRegionWatchTag(item);
                     let h = '<div onclick="selectEarthquake(\'' + item.id + '\', false)" class="p-2 sm:p-2.5 rounded-lg border cursor-pointer transition ' + box + '">';
                     h += '  <div class="flex justify-between items-center mb-1">';
                     h += '    <div class="flex items-center flex-wrap gap-1 truncate text-white font-bold text-xs sm:text-sm">' + item.location + tags + '</div>';
@@ -3466,6 +3722,12 @@
                 revisionEl.classList.toggle('hidden', !targetEq.hypocenterRevisionAt);
             }
             document.getElementById("detailCoords").textContent = targetEq.coords || "不明";
+            const regionWatchEl = document.getElementById('detailRegionWatch');
+            if (regionWatchEl) {
+                const hits = targetEq.isHistorical ? [] : getRegionWatchHits(targetEq);
+                regionWatchEl.textContent = hits.length ? '📍 地域ウォッチ：' + hits.map(h => h.prefName + ' ' + h.scaleLabel).join('・') : '';
+                regionWatchEl.classList.toggle('hidden', hits.length === 0);
+            }
             
             const freeCommentEl = document.getElementById("detailFreeComment");
             if (freeCommentEl) {
@@ -3860,6 +4122,38 @@
         // ---------- 安全な保存/APIラッパー ----------
         function safeStorageGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
         function safeStorageSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) { /* 非永続環境 */ } }
+        const THEME_PREF_KEY = 'sonaeru_theme_preference_v1';
+        let themePreference = 'system';
+        let themeMediaListenerAdded = false;
+        function applyThemePreference() {
+            const selected = ['system','light','black'].includes(themePreference) ? themePreference : 'system';
+            let effective = selected;
+            if (selected === 'system') {
+                let dark = false;
+                try { dark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); } catch (e) { dark = false; }
+                effective = dark ? 'black' : 'light';
+            }
+            document.documentElement.setAttribute('data-theme', effective);
+            const select = document.getElementById('themeSelect');
+            if (select && select.value !== selected) select.value = selected;
+        }
+        function changeTheme(value) {
+            themePreference = ['system','light','black'].includes(value) ? value : 'system';
+            safeStorageSet(THEME_PREF_KEY, themePreference);
+            applyThemePreference();
+        }
+        function initializeTheme() {
+            const stored = safeStorageGet(THEME_PREF_KEY);
+            themePreference = ['system','light','black'].includes(stored) ? stored : 'system';
+            applyThemePreference();
+            if (!themeMediaListenerAdded && window.matchMedia) {
+                const media = window.matchMedia('(prefers-color-scheme: dark)');
+                const update = function () { if (themePreference === 'system') applyThemePreference(); };
+                if (media.addEventListener) media.addEventListener('change', update);
+                else if (media.addListener) media.addListener(update);
+                themeMediaListenerAdded = true;
+            }
+        }
 
         function loadMonitorSettings() {
             try {
@@ -3889,7 +4183,6 @@
             const dc = document.getElementById('demoControls');
             if (dc) dc.style.display = monitorSettings.demo ? 'inline-flex' : 'none';
             refreshFullscreenUI();
-            if (typeof updateFoldBadge === 'function') updateFoldBadge();
         }
 
         // ---------- Web Audio チャイム ----------
@@ -5687,52 +5980,6 @@
             saveMonitorSettings();
             pushMonitorLog(monitorSettings.chime ? 'アラート音をONにしました' : 'アラート音をOFFにしました');
         }
-        // ---------- スマホ: モニターバーのトグルをヘッダーに収納 ----------
-        // PC（lg以上）は従来どおり常時表示。スマホは収納ボタンで開閉する。
-        let mobileFoldOpen = false;
-        function updateFoldBadge() {
-            const badge = document.getElementById('foldBadge');
-            const btn = document.getElementById('mobileFoldBtn');
-            if (!badge) return;
-            // 収納中に「ONになっているスイッチ」の数を出す（閉じていても状態が分かるように）
-            let on = 0;
-            if (!monitorSettings.chime) on += 1;
-            if (monitorSettings.autoSpeak) on += 1;
-            if (monitorSettings.wakeLock) on += 1;
-            if (monitorSettings.demo) on += 1;
-            if (mobileFoldOpen) {
-                badge.classList.add('hidden');
-            } else if (on > 0) {
-                badge.textContent = String(on);
-                badge.classList.remove('hidden');
-            } else {
-                badge.classList.add('hidden');
-            }
-            if (btn) {
-                btn.classList.toggle('ring-2', mobileFoldOpen);
-                btn.classList.toggle('ring-emerald-500/60', mobileFoldOpen);
-            }
-        }
-        function applyMobileFold() {
-            const el = document.getElementById('monitorControls');
-            const btn = document.getElementById('mobileFoldBtn');
-            if (!el) return;
-            const isPhone = window.matchMedia('(max-width: 639px)').matches;
-            if (!isPhone) {
-                el.classList.remove('folded');
-                updateFoldBadge();
-                return;
-            }
-            if (mobileFoldOpen) el.classList.remove('folded'); else el.classList.add('folded');
-            if (btn) btn.setAttribute('aria-expanded', mobileFoldOpen ? 'true' : 'false');
-            updateFoldBadge();
-        }
-        function toggleMobileFold() {
-            mobileFoldOpen = !mobileFoldOpen;
-            applyMobileFold();
-        }
-        window.addEventListener('resize', applyMobileFold);
-
         function toggleAutoSpeak() {
             monitorSettings.autoSpeak = !monitorSettings.autoSpeak;
             saveMonitorSettings();
@@ -5880,7 +6127,6 @@
         window.onload = function () {
             loadEewDetections();
             initApp();
-            applyMobileFold();
             // 気象庁の緊急地震速報 発表一覧を起動時と60分ごとに最新化（失敗しても同梱テーブルで動作）
             refreshJmaEewTable(false).then(function () { processLiveDataFromStore(false, true); });
             // 気象庁のXML電文フィード（地震情報・緊急地震速報）を直接監視する。
@@ -5896,5 +6142,6 @@
             }, 60 * 1000);
         };
     </script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6cc5067ee9c19e1',t:'MTc5Nzc0NTI0NQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6cc5067ee9c19e1',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
