@@ -128,6 +128,14 @@
         html[data-theme="light"] .drawer-action:hover { background:#e9edf1; }
         html[data-theme="light"] .drawer-section-title { color:#525f6d; }
         html[data-theme="light"] .drawer-hint { color:#65717d; }
+        /* ライトテーマの設定トグルと訓練ボタンは、濃色固定の旧配色を明るい高コントラストに置き換える */
+        html[data-theme="light"] #monitorControls .monitor-toggle { color:#334155 !important; background:#ffffff !important; border-color:#64748b !important; box-shadow:none !important; }
+        html[data-theme="light"] #monitorControls .monitor-toggle[data-on="true"]:not(.monitor-toggle-demo) { color:#065f46 !important; background:#dcfce7 !important; border-color:#059669 !important; }
+        html[data-theme="light"] #monitorControls .monitor-toggle-demo[data-on="true"] { color:#9f1239 !important; background:#ffe4e6 !important; border-color:#be123c !important; box-shadow:none !important; }
+        html[data-theme="light"] #demoControls.drawer-demo-controls { color:#334155 !important; background:#fff1f2 !important; border-color:#be123c !important; }
+        html[data-theme="light"] #demoControls .demo-fire { color:#9f1239 !important; background:#fff1f2 !important; border-color:#be123c !important; }
+        html[data-theme="light"] #demoControls .demo-fire:hover { color:#881337 !important; background:#ffe4e6 !important; }
+        html[data-theme="light"] .drawer-hint, html[data-theme="light"] .drawer-section-title { color:#475569 !important; }
         html[data-theme="light"] #searchInput { background:#f8f9fa !important; color:#202a35 !important; border-color:#aeb8c3 !important; }
         html[data-theme="light"] .intensity-7, html[data-theme="light"] .intensity-6plus, html[data-theme="light"] .intensity-6minus, html[data-theme="light"] .intensity-4, html[data-theme="light"] .intensity-3, html[data-theme="light"] .intensity-1 { color:#fff !important; }
         html[data-theme="black"], html[data-theme="black"] body { background:#171a1f !important; color:#f0f2f5 !important; color-scheme:dark; }
@@ -564,6 +572,7 @@
                             <li>システム／ライト／ブラックのテーマ選択と設定保存に対応。ライトは低グレア、ブラックはチャコール系とし、点滅や起動時のちらつきを抑えました。</li>
                             <li>小さな文字を少し大きくし、文字色のコントラストを調整。ライト時の緑・水色・黄色・紫の文字も読みやすい濃い色にしました。</li>
                             <li>ライトテーマの緊急地震速報バナーを高コントラストにし、警報・予報・取消の文字を読みやすくしました。</li>
+                            <li>ライトテーマの通知設定・訓練モード・デモボタンも、背景と文字のコントラストを改善しました。</li>
                         </ul>
                     </div>
                     <div class="bg-slate-900/40 p-4 rounded-lg border border-slate-700/60 shadow">
@@ -6572,5 +6581,5 @@
             });
         }
     </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6dd58d93bf91532',t:'MTc5NzkyMzg0OQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6dd58d93bf91532',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6dd605eed9c74fd',t:'MTc5NzkyNDE1Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6dd605eed9c74fd',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
