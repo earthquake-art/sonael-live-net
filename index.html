@@ -207,7 +207,7 @@
                     <div class="flex items-center gap-1.5 sm:gap-2 mb-0.5">
                         <h1 class="text-base sm:text-lg md:text-xl font-black tracking-tight text-white truncate">ソナエール</h1>
                         <span class="text-[9px] sm:text-[10px] font-extrabold px-1.5 sm:px-2 py-0.5 rounded-full bg-red-600 text-white tracking-wider border border-red-400 shadow-sm animate-pulse shrink-0">LIVE</span>
-                        <button id="versionBadge" onclick="openModal('changelog')" class="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-700 text-emerald-400 border border-emerald-500/40 hover:bg-slate-600 transition shrink-0">v7.0</button>
+                        <button id="versionBadge" onclick="openModal('changelog')" class="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-700 text-emerald-400 border border-emerald-500/40 hover:bg-slate-600 transition shrink-0">v7.1</button>
                     </div>
                     <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
                         <!-- 緑のリアルタイム時計 -->
@@ -401,7 +401,7 @@
         <div class="max-w-[1600px] mx-auto px-4 flex justify-center items-center gap-4 text-xs font-bold flex-wrap">
             <button onclick="openModal('guide')" class="text-slate-400 hover:text-white transition underline decoration-slate-600 underline-offset-4">利用規約・ガイドライン・情報取得元</button>
             <span class="text-slate-600">|</span>
-            <button onclick="openModal('changelog')" class="text-emerald-400 hover:text-emerald-300 transition underline decoration-emerald-600/50 underline-offset-4 flex items-center gap-1">✨ アップデート履歴 (v7.0)</button>
+            <button onclick="openModal('changelog')" class="text-emerald-400 hover:text-emerald-300 transition underline decoration-emerald-600/50 underline-offset-4 flex items-center gap-1">✨ アップデート履歴 (v7.1)</button>
         </div>
     </footer>
 
@@ -411,7 +411,7 @@
             <div class="p-3 sm:p-4 border-b border-slate-700 flex justify-between items-center bg-slate-900 shrink-0">
                 <div class="flex items-center gap-2 sm:gap-4">
                     <button id="tabBtnGuide" onclick="switchModalTab('guide')" class="pb-1 text-xs sm:text-sm font-bold border-b-2 border-emerald-400 text-emerald-400 flex items-center gap-1.5 transition">🛡️ 利用規約・ガイドライン・取得元</button>
-                    <button id="tabBtnChange" onclick="switchModalTab('changelog')" class="pb-1 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-1.5 transition">✨ 履歴 (v7.0)</button>
+                    <button id="tabBtnChange" onclick="switchModalTab('changelog')" class="pb-1 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-1.5 transition">✨ 履歴 (v7.1)</button>
                 </div>
                 <button onclick="closeModal()" class="text-slate-400 hover:text-white transition p-1 text-sm font-bold">✕ 閉じる</button>
             </div>
@@ -479,14 +479,25 @@
                     <!-- v1.9 -->
                     <!-- v2.0 -->
                     <!-- v2.1 -->
-                    <!-- 最新版 v7.0 -->
+                    <!-- 最新版 v7.1 -->
                     <div class="bg-slate-900/60 p-4 rounded-lg border border-emerald-500/40 shadow">
                         <div class="flex items-center justify-between mb-2">
                             <span class="text-xs sm:text-sm font-black text-emerald-400 flex items-center gap-1.5">
-                                <span class="bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded border border-emerald-500/30">v7.0</span>
-                                🌐 Wolfx APIで地震・津波情報を統合
+                                <span class="bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded border border-emerald-500/30">v7.1</span>
+                                ⚡ EEWのPLUM法・レベル法を表示
                             </span>
                             <span class="text-[10px] text-emerald-400 font-mono font-bold">LATEST</span>
+                        </div>
+                        <ul class="space-y-1.5 list-disc list-inside text-xs text-slate-300">
+                            <li>Wolfx APIのCodeTypeとWarnArea.Arriveを読み取り、明示されたレベル法・PLUM法を速報バナーとEEW表示に追加します。推測で方式を付けず、対象地域の到達情報も保持します。</li>
+                        </ul>
+                    </div>
+                    <div class="bg-slate-900/40 p-4 rounded-lg border border-slate-700/60 shadow">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs sm:text-sm font-bold text-slate-300 flex items-center gap-1.5">
+                                <span class="bg-slate-800 text-slate-400 px-2 py-0.5 rounded border border-slate-600">v7.0</span>
+                                🌐 Wolfx APIで地震・津波情報を統合
+                            </span>
                         </div>
                         <ul class="space-y-1.5 list-disc list-inside text-xs text-slate-300">
                             <li>EEW予報・警報、地震一覧、津波情報はWolfx Open APIを主経路に。気象庁XML／P2P地震情報は未収録・切断時のフォールバックとして維持します。</li>
@@ -1451,7 +1462,7 @@
                     <button onclick="runDemoScenario('quake')" class="demo-fire">地震</button>
                 </div>
                 <p class="drawer-section-title mt-5">ヘルプ</p>
-                <button onclick="closeAppDrawer();openModal('changelog')" class="drawer-action">✨ アップデート履歴 <span class="drawer-action-note">v7.0</span></button>
+                <button onclick="closeAppDrawer();openModal('changelog')" class="drawer-action">✨ アップデート履歴 <span class="drawer-action-note">v7.1</span></button>
                 <button onclick="closeAppDrawer();openModal('guide')" class="drawer-action mt-2">ℹ️ 情報取得元・利用案内</button>
                 <button onclick="closeAppDrawer();readAloud()" class="drawer-action mt-2">🔊 現在の地震情報を読み上げ</button>
             </div>
@@ -5090,6 +5101,7 @@
         function handleEew553(msg) {
             if (!msg || typeof msg !== 'object') return;
             const snap = snapshotFrom556(msg);
+            snap.methods = Array.isArray(msg.methods) ? msg.methods.slice() : [];
             if (!snap.hypoName && !snap.originTime) return;   // 震源も発生時刻も無い電文は表示に使わない
             const kind = snap.cancelled ? 'cancel' : eewKindFrom553(msg);
             const label = kind === 'warning' ? '警報' : (kind === 'cancel' ? '警報（取消）' : '予報');
@@ -5163,6 +5175,16 @@
             if (!t || t === '不明' || t === '0') return -1;
             return jmaScaleToValue(t);   // 5- → 45 / 5+ → 50 等の換算を共通化
         }
+        // 方法名は明示されたフィールドだけから判定する。予測震度やisAssumptionから推測しない。
+        function wolfxEewMethods(j) {
+            const labels = [];
+            const codeType = String(j && j.CodeType || '');
+            if (codeType.indexOf('レベル法') !== -1) labels.push('レベル法');
+            const areaTexts = (j && Array.isArray(j.WarnArea) ? j.WarnArea : []).map(a=>String(a && a.Arrive || '')).join(' ');
+            const plumText = codeType + ' ' + areaTexts;
+            if (/(?:PLUM\s*法|ＰＬＵＭ\s*法)/i.test(plumText)) labels.push('PLUM法');
+            return labels;
+        }
         // Wolfx の JSON（WSのpushもRESTも同じ形）→ アプリの553相当へ
         function wolfxToEewReport(j) {
             if (!j || typeof j !== 'object') return null;
@@ -5205,8 +5227,10 @@
                     source: 'Wolfx API'
                 },
                 areas: (j.WarnArea || []).map(function (a) {
-                    return { name: a.Chiiki || '', scaleFrom: wolfxScaleToValue(a.Shindo1), scaleTo: wolfxScaleToValue(a.Shindo2) };
+                    return { name: a.Chiiki || '', scaleFrom: wolfxScaleToValue(a.Shindo1), scaleTo: wolfxScaleToValue(a.Shindo2),
+                        type: a.Type || '', arrivalTime: a.Time || '', arrive: a.Arrive || '' };
                 }),
+                methods: wolfxEewMethods(j),
                 isFinal: j.isFinal === true,
                 scaleMax: scaleMax
             };
@@ -5242,7 +5266,8 @@
                 cancelled: rep.cancelled,
                 earthquake: { originTime: rep.earthquake.originTime, hypocenter: rep.earthquake.hypocenter },
                 issue: { serial: rep.issue.serial, type: rep.issue.type, eventId: rep.issue.eventId },
-                areas: rep.areas
+                areas: rep.areas,
+                methods: rep.methods
             });
             // 最大震度・最終報は状態バッジ側にも反映する
             if (eewState && eewState.key && !rep.cancelled) {
@@ -5606,6 +5631,7 @@
                     mag: (snap && snap.magnitude != null) ? snap.magnitude : null,
                     scale: (snap && snap.scaleMax != null) ? snap.scaleMax : null,
                     serial: (snap && snap.serial) || null,
+                    methods: (snap && Array.isArray(snap.methods)) ? snap.methods.slice() : [],
                     at: at,
                     key: 'ws|forecast|' + stamp,
                     awaitingQuakeInfo: jmaIsAwaitingQuakeInfo(sigMin, eewName)
@@ -5617,6 +5643,7 @@
                     mag: (snap && snap.magnitude != null) ? snap.magnitude : null,
                     scale: (snap && snap.scaleMax != null) ? snap.scaleMax : null,
                     serial: (snap && snap.serial) || null,
+                    methods: (snap && Array.isArray(snap.methods)) ? snap.methods.slice() : [],
                     at: at,
                     key: 'ws|warning|' + stamp,
                     awaitingQuakeInfo: jmaIsAwaitingQuakeInfo(sigMin, (snap && (snap.hypoName || snap.name)) || '')
@@ -5781,6 +5808,7 @@
                 parts.push('最大震度' + String(SCALE_MAP[st.scale].label).replace('震度', ''));
             }
             if (st.serial) parts.push('第' + st.serial + '報');
+            if (Array.isArray(st.methods) && st.methods.length) parts.push('予測手法：' + st.methods.join('・'));
             const meta = parts.join('　');
             let pending = false;
             if (st.name || st.at) {
@@ -5881,21 +5909,25 @@
                     ? '最大震度' + String(SCALE_MAP[eewState.scale].label).replace('震度', '') : '';
                 // 震源が分かっていればバッジにも出す（「警報 熊本県天草・芦北地方」）
                 const nameTxt = eewState.name ? ' ' + eewState.name : '';
-                value.textContent = '警報' + nameTxt + (scaleTxt ? ' ' + scaleTxt : '');
+                const methodShort = (eewState.methods || []).map(m=>m==='PLUM法'?'PLUM':m).join('/');
+                value.textContent = '警報' + nameTxt + (scaleTxt ? ' ' + scaleTxt : '') + (methodShort ? ' ' + methodShort : '');
                 value.className = 'text-rose-400 font-bold';
                 badge.title = '緊急地震速報（警報）発表中'
                     + (eewState.name ? '：' + eewState.name : '')
                     + (eewState.mag != null ? ' M' + Number(eewState.mag).toFixed(1) : '')
                     + (eewState.serial ? '（第' + eewState.serial + '報）' : '')
+                    + (eewState.methods && eewState.methods.length ? '／予測手法：' + eewState.methods.join('・') : '')
                     + (eewState.jma && eewState.jmaTime ? '（気象庁公表 ' + eewState.jmaTime + '）' : '');
             } else if (eewState.kind === 'forecast') {
                 const nameTxt = eewState.name ? ' ' + eewState.name : '';
                 const fScale = (eewState.scale != null && eewState.scale > 0 && SCALE_MAP[eewState.scale])
                     ? ' 最大震度' + String(SCALE_MAP[eewState.scale].label).replace('震度', '') : '';
-                value.textContent = '予報' + nameTxt + fScale + (eewState.isFinal ? '（最終報）' : '');
+                const methodShort = (eewState.methods || []).map(m=>m==='PLUM法'?'PLUM':m).join('/');
+                value.textContent = '予報' + nameTxt + fScale + (methodShort ? ' ' + methodShort : '') + (eewState.isFinal ? '（最終報）' : '');
                 value.className = 'text-amber-300 font-bold';
                 badge.title = '緊急地震速報（予報）発表'
                     + (eewState.name ? '：' + eewState.name : '')
+                    + (eewState.methods && eewState.methods.length ? '／予測手法：' + eewState.methods.join('・') : '')
                     + (eewState.jma && eewState.jmaTime ? '（気象庁公表 ' + eewState.jmaTime + '）' : '');
             } else {
                 value.textContent = '取消';
@@ -6412,5 +6444,5 @@
             }, 60 * 1000);
         };
     </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6db2d1d8979b175',t:'MTc5NzkwMTA4Ng=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6db2d1d8979b175',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6db3e3b9b55fcb3',t:'MTc5NzkwMTc4Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6db3e3b9b55fcb3',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
