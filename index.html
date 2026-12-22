@@ -519,13 +519,14 @@
                         <div class="flex items-center justify-between mb-2">
                             <span class="text-xs sm:text-sm font-black text-emerald-400 flex items-center gap-1.5">
                                 <span class="bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded border border-emerald-500/30">v7.3</span>
-                                🎯 EEW精度情報を必要なときだけ詳細表示
+                                🎯 EEW精度情報を必要なときだけ詳細表示・津波期限切れ表示を明確化
                             </span>
                             <span class="text-[10px] text-emerald-400 font-mono font-bold">LATEST</span>
                         </div>
                         <ul class="space-y-1.5 list-disc list-inside text-xs text-slate-300">
                             <li>Wolfx APIのAccuracy.Epicenter／Depth／Magnitudeと、気象庁XMLのAccuracy各rankは、速報欄の「精度情報を見る」を開いたときだけ表示します。</li>
                             <li>文字列以外・未提供値は安全に無視し、通常の速報表示をすっきり保ちます。「精度情報」と「精査済み」の判定は混同しません。</li>
+                            <li>津波予報の期限切れは「前回情報期限切れ／現在の警報状況は未確認」と明記し、発表中と誤解しにくくしました。</li>
                         </ul>
                     </div>
                     <!-- v7.2 -->
@@ -6184,13 +6185,13 @@
             }
 
             if (tsunamiState && (tsunamiState.status === 'expired' || tsunamiState.status === 'unknown' || tsunamiState.status === 'uninitialized')) {
-                badge.textContent = tsunamiState.status === 'expired' ? '情報期限切れ' : '状態確認中';
+                badge.textContent = tsunamiState.status === 'expired' ? '前回情報期限切れ' : '状態確認中';
                 badge.className = 'text-[9px] sm:text-[10px] font-extrabold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40';
                 summary.textContent = tsunamiState.status === 'expired'
-                    ? '津波情報の有効期限が過ぎています。解除を意味しないため、最新の公式情報を確認してください。'
-                    : '津波情報の状態を確認できません。最新の公式情報を確認してください。';
+                    ? '前回の津波情報は有効期限を過ぎています。これは現在の津波警報・注意報の有無を示すものではありません。最新の公式情報を確認してください。'
+                    : '津波情報の状態を確認できません。現在の津波警報・注意報の有無は不明です。最新の公式情報を確認してください。';
                 summary.classList.remove('hidden'); list.classList.add('hidden'); list.innerHTML = '';
-                if (stateValue) { stateValue.textContent = tsunamiState.status === 'expired' ? '期限切れ' : '要確認'; stateValue.className = 'text-amber-300 font-bold'; }
+                if (stateValue) { stateValue.textContent = '要確認'; stateValue.className = 'text-amber-300 font-bold'; }
                 if (stateBadge) stateBadge.title = summary.textContent;
                 return;
             }
@@ -6674,5 +6675,5 @@
             });
         }
     </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6de1bed282b19d1',t:'MTc5NzkzMTgzOQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6de1bed282b19d1',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6de98196e8435b1',t:'MTc5NzkzNjkyNQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6de98196e8435b1',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
