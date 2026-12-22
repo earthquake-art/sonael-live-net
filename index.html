@@ -153,6 +153,19 @@
         .theme-setting select { max-width:175px; padding:5px 7px; border:1px solid #475569; border-radius:7px; background:#0f172a; color:#e2e8f0; font-size:11px; }
         html[data-theme="light"] .theme-setting select { background:#f8f9fa; color:#202a35; border-color:#aeb8c3; }
         html[data-theme="black"] .theme-setting select { background:#1c2026; color:#f0f2f5; border-color:#424a55; }
+        /* ライトテーマのEEW帯は、淡い背景に警報・予報色の濃い文字を使って読みやすくする */
+        html[data-theme="light"] #eewAnnounceBanner[data-eew-kind="warning"] { background:#fff1f2 !important; border-color:#be123c !important; }
+        html[data-theme="light"] #eewAnnounceBanner[data-eew-kind="warning"] #eewAnnounceTitle,
+        html[data-theme="light"] #eewAnnounceBanner[data-eew-kind="warning"] svg { color:#9f1239 !important; }
+        html[data-theme="light"] #eewAnnounceBanner[data-eew-kind="warning"] #eewAnnounceSub { color:#7f1d1d !important; opacity:1 !important; }
+        html[data-theme="light"] #eewAnnounceBanner[data-eew-kind="forecast"] { background:#fffbeb !important; border-color:#b45309 !important; }
+        html[data-theme="light"] #eewAnnounceBanner[data-eew-kind="forecast"] #eewAnnounceTitle,
+        html[data-theme="light"] #eewAnnounceBanner[data-eew-kind="forecast"] svg { color:#92400e !important; }
+        html[data-theme="light"] #eewAnnounceBanner[data-eew-kind="forecast"] #eewAnnounceSub { color:#78350f !important; opacity:1 !important; }
+        html[data-theme="light"] #eewAnnounceBanner[data-eew-kind="cancel"] { background:#f1f5f9 !important; border-color:#64748b !important; }
+        html[data-theme="light"] #eewAnnounceBanner[data-eew-kind="cancel"] #eewAnnounceTitle,
+        html[data-theme="light"] #eewAnnounceBanner[data-eew-kind="cancel"] #eewAnnounceSub,
+        html[data-theme="light"] #eewAnnounceBanner[data-eew-kind="cancel"] svg { color:#334155 !important; opacity:1 !important; }
         #appDrawer { display:none; position:fixed; inset:0; z-index:95; }
         #appDrawer.open { display:block; }
         .app-drawer-backdrop { position:absolute; inset:0; background:rgba(2,6,23,.68); backdrop-filter:blur(2px); }
@@ -550,6 +563,7 @@
                             <li>地域ウォッチ、通知・画面設定、訓練、ヘルプなどを左上メニューに集約しました。</li>
                             <li>システム／ライト／ブラックのテーマ選択と設定保存に対応。ライトは低グレア、ブラックはチャコール系とし、点滅や起動時のちらつきを抑えました。</li>
                             <li>小さな文字を少し大きくし、文字色のコントラストを調整。ライト時の緑・水色・黄色・紫の文字も読みやすい濃い色にしました。</li>
+                            <li>ライトテーマの緊急地震速報バナーを高コントラストにし、警報・予報・取消の文字を読みやすくしました。</li>
                         </ul>
                     </div>
                     <div class="bg-slate-900/40 p-4 rounded-lg border border-slate-700/60 shadow">
@@ -5932,6 +5946,7 @@
             if (!band || !title || !sub) return;
             if (!eewState) { band.classList.add('hidden'); band.classList.remove('flex'); return; }
             if (eewBannerDismissedKey && eewBannerDismissedKey === eewState.key) { band.classList.add('hidden'); band.classList.remove('flex'); return; }
+            band.dataset.eewKind = eewState.kind || '';
             const name = eewState.name ? eewState.name : '震源調査中';
             const when = eewState.jmaTime ? eewState.jmaTime : '';
             const src = eewState.jma ? '（気象庁公表）' : '';
@@ -6557,5 +6572,5 @@
             });
         }
     </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6dd42136dbdfc9c',t:'MTc5NzkyMjkxNg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6dd42136dbdfc9c',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6dd58d93bf91532',t:'MTc5NzkyMzg0OQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6dd58d93bf91532',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
