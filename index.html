@@ -215,7 +215,7 @@
                     <div class="flex items-center gap-1.5 sm:gap-2 mb-0.5">
                         <h1 class="text-base sm:text-lg md:text-xl font-black tracking-tight text-white truncate">ソナエール</h1>
                         <span class="text-[9px] sm:text-[10px] font-extrabold px-1.5 sm:px-2 py-0.5 rounded-full bg-red-600 text-white tracking-wider border border-red-400 shadow-sm animate-pulse shrink-0">LIVE</span>
-                        <button id="versionBadge" onclick="openModal('changelog')" class="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-700 text-emerald-400 border border-emerald-500/40 hover:bg-slate-600 transition shrink-0">v7.2</button>
+                        <button id="versionBadge" onclick="openModal('changelog')" class="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-700 text-emerald-400 border border-emerald-500/40 hover:bg-slate-600 transition shrink-0">v7.3</button>
                     </div>
                     <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
                         <!-- 緑のリアルタイム時計 -->
@@ -409,7 +409,7 @@
         <div class="max-w-[1600px] mx-auto px-4 flex justify-center items-center gap-4 text-xs font-bold flex-wrap">
             <button onclick="openModal('guide')" class="text-slate-400 hover:text-white transition underline decoration-slate-600 underline-offset-4">利用規約・ガイドライン・情報取得元</button>
             <span class="text-slate-600">|</span>
-            <button onclick="openModal('changelog')" class="text-emerald-400 hover:text-emerald-300 transition underline decoration-emerald-600/50 underline-offset-4 flex items-center gap-1">✨ アップデート履歴 (v7.1)</button>
+            <button onclick="openModal('changelog')" class="text-emerald-400 hover:text-emerald-300 transition underline decoration-emerald-600/50 underline-offset-4 flex items-center gap-1">✨ アップデート履歴 (v7.3)</button>
         </div>
     </footer>
 
@@ -419,7 +419,7 @@
             <div class="p-3 sm:p-4 border-b border-slate-700 flex justify-between items-center bg-slate-900 shrink-0">
                 <div class="flex items-center gap-2 sm:gap-4">
                     <button id="tabBtnGuide" onclick="switchModalTab('guide')" class="pb-1 text-xs sm:text-sm font-bold border-b-2 border-emerald-400 text-emerald-400 flex items-center gap-1.5 transition">🛡️ 利用規約・ガイドライン・取得元</button>
-                    <button id="tabBtnChange" onclick="switchModalTab('changelog')" class="pb-1 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-1.5 transition">✨ 履歴 (v7.1)</button>
+                    <button id="tabBtnChange" onclick="switchModalTab('changelog')" class="pb-1 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-1.5 transition">✨ 履歴 (v7.3)</button>
                 </div>
                 <button onclick="closeModal()" class="text-slate-400 hover:text-white transition p-1 text-sm font-bold">✕ 閉じる</button>
             </div>
@@ -487,14 +487,27 @@
                     <!-- v1.9 -->
                     <!-- v2.0 -->
                     <!-- v2.1 -->
-                    <!-- 最新版 v7.2 -->
+                    <!-- 最新版 v7.3 -->
                     <div class="bg-slate-900/60 p-4 rounded-lg border border-emerald-500/40 shadow">
                         <div class="flex items-center justify-between mb-2">
                             <span class="text-xs sm:text-sm font-black text-emerald-400 flex items-center gap-1.5">
-                                <span class="bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded border border-emerald-500/30">v7.2</span>
-                                📲 スマートフォンにインストールできるPWAに対応
+                                <span class="bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded border border-emerald-500/30">v7.3</span>
+                                🎯 EEWの震央・深さ・Mの精度情報を表示
                             </span>
                             <span class="text-[10px] text-emerald-400 font-mono font-bold">LATEST</span>
+                        </div>
+                        <ul class="space-y-1.5 list-disc list-inside text-xs text-slate-300">
+                            <li>Wolfx APIのAccuracy.Epicenter／Depth／Magnitudeと、気象庁XMLのAccuracy各rankを、値が提供された場合だけ緊急地震速報のバナーとバッジの説明に表示します。</li>
+                            <li>文字列以外・未提供値は安全に無視し、「精度情報」と「精査済み」の判定を混同しません。</li>
+                        </ul>
+                    </div>
+                    <!-- v7.2 -->
+                    <div class="bg-slate-900/40 p-4 rounded-lg border border-slate-700/60 shadow">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs sm:text-sm font-bold text-slate-300 flex items-center gap-1.5">
+                                <span class="bg-slate-800 text-slate-400 px-2 py-0.5 rounded border border-slate-600">v7.2</span>
+                                📲 スマートフォンにインストールできるPWAに対応
+                            </span>
                         </div>
                         <ul class="space-y-1.5 list-disc list-inside text-xs text-slate-300">
                             <li>ホーム画面への追加・単独ウィンドウ起動に対応。アプリ本体とアイコンをキャッシュし、オフライン時も画面を開けます。</li>
@@ -1483,7 +1496,7 @@
                     <button onclick="runDemoScenario('quake')" class="demo-fire">地震</button>
                 </div>
                 <p class="drawer-section-title mt-5">ヘルプ</p>
-                <button onclick="closeAppDrawer();openModal('changelog')" class="drawer-action">✨ アップデート履歴 <span class="drawer-action-note">v7.2</span></button>
+                <button onclick="closeAppDrawer();openModal('changelog')" class="drawer-action">✨ アップデート履歴 <span class="drawer-action-note">v7.3</span></button>
                 <button onclick="closeAppDrawer();openModal('guide')" class="drawer-action mt-2">ℹ️ 情報取得元・利用案内</button>
                 <button onclick="closeAppDrawer();readAloud()" class="drawer-action mt-2">🔊 現在の地震情報を読み上げ</button>
             </div>
@@ -4430,6 +4443,44 @@
             }
             return year + '/' + String(month).padStart(2, '0') + '/' + String(day).padStart(2, '0') + ' ' + hh + ':' + mm + ':00';
         }
+        // 気象庁EEW XMLのAccuracyはrank属性で届く。公式区分は読みやすい説明にし、未知rankは番号のまま保つ。
+        function jmaAccuracyRankLabel(field, value) {
+            const labels = {
+                epicenter: {'0':'不明','1':'P波/S波レベル越え・IPF法（1点）等','2':'IPF法（2点）','3':'IPF法（3～4点）','4':'IPF法（5点以上）','5':'防災科研（4点以下／精度情報なし）','6':'防災科研（5点以上）','7':'EPOS（海域・観測網外）','8':'EPOS（内陸・観測網内）'},
+                epicenter2: {'0':'不明','1':'P波/S波レベル越え・IPF法（1点）等','2':'IPF法（2点）','3':'IPF法（3～4点）','4':'IPF法（5点以上）','9':'震源・Mの推定は最終報相当'},
+                depth: {'0':'不明','1':'P波/S波レベル越え・IPF法（1点）等','2':'IPF法（2点）','3':'IPF法（3～4点）','4':'IPF法（5点以上）','5':'防災科研（4点以下／精度情報なし）','6':'防災科研（5点以上）','7':'EPOS（海域・観測網外）','8':'EPOS（内陸・観測網内）'},
+                magnitude: {'0':'不明','2':'速度マグニチュード','3':'全相P相','4':'P相／全相混在','5':'全点全相','6':'EPOS','8':'P波/S波レベル越え・仮定震源要素'}
+            };
+            return labels[field] && labels[field][value] ? labels[field][value] : 'rank ' + value;
+        }
+        function jmaParseAccuracy(xml) {
+            const empty = { epicenter: '', depth: '', magnitude: '' };
+            if (typeof xml !== 'string' || !xml) return empty;
+            const hypMatch = xml.match(/<(?:[A-Za-z0-9_]+:)?Hypocenter\b[^>]*>([\s\S]*?)<\/(?:[A-Za-z0-9_]+:)?Hypocenter>/i);
+            const scope = hypMatch ? hypMatch[1] : xml;
+            const accuracyMatch = scope.match(/<(?:[A-Za-z0-9_]+:)?Accuracy\b[^>]*>([\s\S]*?)<\/(?:[A-Za-z0-9_]+:)?Accuracy>/i);
+            if (!accuracyMatch) return empty;
+            const body = accuracyMatch[1];
+            function rank(tag, includeRank2) {
+                const re = new RegExp('<(?:[A-Za-z0-9_]+:)?' + tag + '\\b([^>]*)>', 'i');
+                const m = body.match(re);
+                if (!m) return '';
+                const attrs = m[1] || '';
+                const r = attrs.match(/\brank\s*=\s*["']([^"']+)["']/i);
+                const r2 = includeRank2 ? attrs.match(/\brank2\s*=\s*["']([^"']+)["']/i) : null;
+                const valid = v => v && /^\d{1,2}$/.test(v.trim()) ? v.trim() : '';
+                const first = r ? valid(r[1]) : '';
+                const second = r2 ? valid(r2[1]) : '';
+                if (first && second) return jmaAccuracyRankLabel('epicenter', first) + '／' + jmaAccuracyRankLabel('epicenter2', second);
+                if (first) return jmaAccuracyRankLabel(tag === 'Epicenter' ? 'epicenter' : (tag === 'Depth' ? 'depth' : 'magnitude'), first);
+                return second ? jmaAccuracyRankLabel('epicenter2', second) : '';
+            }
+            return {
+                epicenter: rank('Epicenter', true),
+                depth: rank('Depth', false),
+                magnitude: rank('MagnitudeCalculation', false)
+            };
+        }
         // 震源要素（気象庁XMLの Coordinate 形式 "+32.3+130.5+0/"）
         function jmaParseHypocenter(body) {
             const out = { name: '', latitude: -200, longitude: -200, depth: -1, magnitude: -1 };
@@ -4595,7 +4646,8 @@
                 earthquake: { originTime: jmaTimeToP2P(originTime), hypocenter: hyp },
                 issue: { serial: serial || '', type: isWarning ? 'Warning' : 'Forecast', time: jmaTimeToP2P(reportTime) },
                 areas: [],
-                scaleMax: scaleMax
+                scaleMax: scaleMax,
+                accuracy: jmaParseAccuracy(body)
             };
         }
         // 顕著な地震の震源要素更新。無効値・取消・訓練は上書きしない。
@@ -5123,6 +5175,7 @@
             if (!msg || typeof msg !== 'object') return;
             const snap = snapshotFrom556(msg);
             snap.methods = Array.isArray(msg.methods) ? msg.methods.slice() : [];
+            snap.accuracy = normalizeEewAccuracy(msg.accuracy);
             if (!snap.hypoName && !snap.originTime) return;   // 震源も発生時刻も無い電文は表示に使わない
             const kind = snap.cancelled ? 'cancel' : eewKindFrom553(msg);
             const label = kind === 'warning' ? '警報' : (kind === 'cancel' ? '警報（取消）' : '予報');
@@ -5196,6 +5249,27 @@
             if (!t || t === '不明' || t === '0') return -1;
             return jmaScaleToValue(t);   // 5- → 45 / 5+ → 50 等の換算を共通化
         }
+        // Wolfx Accuracy は任意項目。未提供・異常型でも表示処理が止まらないよう、文字列だけ採用。
+        function normalizeEewAccuracy(raw) {
+            const empty = { epicenter: '', depth: '', magnitude: '' };
+            if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return empty;
+            let source = raw;
+            if (source.Accuracy && typeof source.Accuracy === 'object' && !Array.isArray(source.Accuracy)) source = source.Accuracy;
+            else if (source.accuracy && typeof source.accuracy === 'object' && !Array.isArray(source.accuracy)) source = source.accuracy;
+            function text(upper, lower) {
+                const v = source[upper] !== undefined ? source[upper] : source[lower];
+                return typeof v === 'string' ? v.trim() : '';
+            }
+            return { epicenter: text('Epicenter', 'epicenter'), depth: text('Depth', 'depth'), magnitude: text('Magnitude', 'magnitude') };
+        }
+        function eewAccuracySummary(raw) {
+            const accuracy = normalizeEewAccuracy(raw);
+            const parts = [];
+            if (accuracy.epicenter) parts.push('震央精度：' + accuracy.epicenter);
+            if (accuracy.depth) parts.push('深さ精度：' + accuracy.depth);
+            if (accuracy.magnitude) parts.push('M精度：' + accuracy.magnitude);
+            return parts.join('／');
+        }
         // 方法名は明示されたフィールドだけから判定する。予測震度やisAssumptionから推測しない。
         function wolfxEewMethods(j) {
             const labels = [];
@@ -5252,6 +5326,7 @@
                         type: a.Type || '', arrivalTime: a.Time || '', arrive: a.Arrive || '' };
                 }),
                 methods: wolfxEewMethods(j),
+                accuracy: normalizeEewAccuracy(j.Accuracy),
                 isFinal: j.isFinal === true,
                 scaleMax: scaleMax
             };
@@ -5288,7 +5363,8 @@
                 earthquake: { originTime: rep.earthquake.originTime, hypocenter: rep.earthquake.hypocenter },
                 issue: { serial: rep.issue.serial, type: rep.issue.type, eventId: rep.issue.eventId },
                 areas: rep.areas,
-                methods: rep.methods
+                methods: rep.methods,
+                accuracy: rep.accuracy
             });
             // 最大震度・最終報は状態バッジ側にも反映する
             if (eewState && eewState.key && !rep.cancelled) {
@@ -5653,6 +5729,7 @@
                     scale: (snap && snap.scaleMax != null) ? snap.scaleMax : null,
                     serial: (snap && snap.serial) || null,
                     methods: (snap && Array.isArray(snap.methods)) ? snap.methods.slice() : [],
+                    accuracy: normalizeEewAccuracy(snap && snap.accuracy),
                     at: at,
                     key: 'ws|forecast|' + stamp,
                     awaitingQuakeInfo: jmaIsAwaitingQuakeInfo(sigMin, eewName)
@@ -5665,6 +5742,7 @@
                     scale: (snap && snap.scaleMax != null) ? snap.scaleMax : null,
                     serial: (snap && snap.serial) || null,
                     methods: (snap && Array.isArray(snap.methods)) ? snap.methods.slice() : [],
+                    accuracy: normalizeEewAccuracy(snap && snap.accuracy),
                     at: at,
                     key: 'ws|warning|' + stamp,
                     awaitingQuakeInfo: jmaIsAwaitingQuakeInfo(sigMin, (snap && (snap.hypoName || snap.name)) || '')
@@ -5830,6 +5908,8 @@
             }
             if (st.serial) parts.push('第' + st.serial + '報');
             if (Array.isArray(st.methods) && st.methods.length) parts.push('予測手法：' + st.methods.join('・'));
+            const accuracyText = eewAccuracySummary(st.accuracy);
+            if (accuracyText) parts.push(accuracyText);
             const meta = parts.join('　');
             let pending = false;
             if (st.name || st.at) {
@@ -5938,6 +6018,7 @@
                     + (eewState.mag != null ? ' M' + Number(eewState.mag).toFixed(1) : '')
                     + (eewState.serial ? '（第' + eewState.serial + '報）' : '')
                     + (eewState.methods && eewState.methods.length ? '／予測手法：' + eewState.methods.join('・') : '')
+                    + (eewAccuracySummary(eewState.accuracy) ? '／' + eewAccuracySummary(eewState.accuracy) : '')
                     + (eewState.jma && eewState.jmaTime ? '（気象庁公表 ' + eewState.jmaTime + '）' : '');
             } else if (eewState.kind === 'forecast') {
                 const nameTxt = eewState.name ? ' ' + eewState.name : '';
@@ -5949,6 +6030,7 @@
                 badge.title = '緊急地震速報（予報）発表'
                     + (eewState.name ? '：' + eewState.name : '')
                     + (eewState.methods && eewState.methods.length ? '／予測手法：' + eewState.methods.join('・') : '')
+                    + (eewAccuracySummary(eewState.accuracy) ? '／' + eewAccuracySummary(eewState.accuracy) : '')
                     + (eewState.jma && eewState.jmaTime ? '（気象庁公表 ' + eewState.jmaTime + '）' : '');
             } else {
                 value.textContent = '取消';
@@ -6475,5 +6557,5 @@
             });
         }
     </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6db6d7dcac0dfa1',t:'MTc5NzkwMzcyMw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6db6d7dcac0dfa1',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6dd42136dbdfc9c',t:'MTc5NzkyMjkxNg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6dd42136dbdfc9c',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
