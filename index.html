@@ -165,7 +165,8 @@
         html[data-theme="light"] #eewAnnounceBanner[data-eew-kind="warning"] { background:#fff1f2 !important; border-color:#be123c !important; }
         html[data-theme="light"] #eewAnnounceBanner[data-eew-kind="warning"] #eewAnnounceTitle,
         html[data-theme="light"] #eewAnnounceBanner[data-eew-kind="warning"] svg { color:#9f1239 !important; }
-        html[data-theme="light"] #eewAnnounceBanner[data-eew-kind="warning"] #eewAnnounceSub { color:#7f1d1d !important; opacity:1 !important; }
+        html[data-theme="light"] #eewAnnounceBanner[data-eew-kind="warning"] #eewAnnounceSub,
+        html[data-theme="light"] #eewAnnounceBanner[data-eew-kind="warning"] #eewAnnounceAreas { color:#7f1d1d !important; opacity:1 !important; }
         html[data-theme="light"] #eewAnnounceBanner[data-eew-kind="forecast"] { background:#fffbeb !important; border-color:#b45309 !important; }
         html[data-theme="light"] #eewAnnounceBanner[data-eew-kind="forecast"] #eewAnnounceTitle,
         html[data-theme="light"] #eewAnnounceBanner[data-eew-kind="forecast"] svg { color:#92400e !important; }
@@ -294,6 +295,7 @@
                     <div class="min-w-0 flex-1">
                         <p id="eewAnnounceTitle" class="text-xs sm:text-sm font-black leading-snug"></p>
                         <p id="eewAnnounceSub" class="text-[10px] sm:text-[11px] leading-snug mt-0.5 opacity-90"></p>
+                        <p id="eewAnnounceAreas" class="hidden text-[11px] sm:text-xs font-bold leading-snug mt-1"></p>
                     </div>
                     <button onclick="dismissEewAnnounceBanner()" title="このお知らせを閉じる（次の発表でまた表示します）" class="flex-shrink-0 -mt-0.5 -mr-0.5 w-6 h-6 rounded text-slate-400 hover:text-white hover:bg-white/10 transition text-sm leading-none">✕</button>
                 </div>
@@ -545,6 +547,7 @@
                         </div>
                         <ul class="space-y-1.5 list-disc list-inside text-xs text-slate-300">
                             <li>Wolfx APIのCodeTypeとWarnArea.Arriveを読み取り、明示されたレベル法・PLUM法を速報バナーとEEW表示に追加します。推測で方式を付けず、対象地域の到達情報も保持します。</li>
+                            <li>緊急地震速報（警報）のバナーに、APIで確認できる警報発表地域を表示します。予報地域とは区別し、情報がない場合は表示しません。</li>
                         </ul>
                     </div>
                     <div class="bg-slate-900/40 p-4 rounded-lg border border-slate-700/60 shadow">
@@ -574,6 +577,7 @@
                             <li>ライトテーマの緊急地震速報バナーを高コントラストにし、警報・予報・取消の文字を読みやすくしました。</li>
                             <li>ライトテーマの通知設定・訓練モード・デモボタンも、背景と文字のコントラストを改善しました。</li>
                             <li>モニターバー（WS・P2P・津波・EEW・最新ログ）の小さい文字を一段大きくしました。</li>
+
                         </ul>
                     </div>
                     <div class="bg-slate-900/40 p-4 rounded-lg border border-slate-700/60 shadow">
@@ -4640,6 +4644,41 @@
                 comments: { freeFormComment: headline }
             };
         }
+        // 気象庁EEW XMLの警報発表地域。Kind=31のみ抽出し、細分区域→府県→地方の順で最も詳しい一覧を使う。
+        function jmaParseWarningAreas(body) {
+            if (typeof body !== 'string' || !body) return [];
+            const infoRe = /<Information\b([^>]*)>([\s\S]*?)<\/Information>/gi;
+            let im, bestPriority = 0, best = [];
+            while ((im = infoRe.exec(body)) !== null) {
+                const typeMatch = (im[1] || '').match(/\btype\s*=\s*["']([^"']+)["']/i);
+                const infoType = typeMatch ? typeMatch[1] : '';
+                if (infoType.indexOf('緊急地震速報') === -1) continue;
+                const priority = infoType.indexOf('細分区域') !== -1 ? 3 : (infoType.indexOf('府県予報区') !== -1 ? 2 : (infoType.indexOf('地方予報区') !== -1 ? 1 : 0));
+                if (!priority || priority < bestPriority) continue;
+                const names = [];
+                const itemRe = /<Item\b[^>]*>([\s\S]*?)<\/Item>/gi;
+                let itemMatch;
+                while ((itemMatch = itemRe.exec(im[2])) !== null) {
+                    const item = itemMatch[1];
+                    const kind = (item.match(/<Kind\b[^>]*>([\s\S]*?)<\/Kind>/i) || ['', ''])[1];
+                    const kindCode = xmlText(kind, 'Code');
+                    const kindName = xmlText(kind, 'Name');
+                    if (kindCode !== '31' && kindName.indexOf('緊急地震速報（警報）') === -1) continue;
+                    const areas = (item.match(/<Areas\b[^>]*>([\s\S]*?)<\/Areas>/i) || ['', ''])[1];
+                    const areaRe = /<Area\b[^>]*>([\s\S]*?)<\/Area>/gi;
+                    let areaMatch;
+                    while ((areaMatch = areaRe.exec(areas)) !== null) {
+                        const name = xmlText(areaMatch[1], 'Name');
+                        if (name) names.push({ name: name, type: '警報' });
+                    }
+                }
+                if (names.length && priority >= bestPriority) {
+                    bestPriority = priority;
+                    best = names;
+                }
+            }
+            return normalizeEewWarningAreas(best, false);
+        }
         // 緊急地震速報（VXSE43/45）のXML → アプリの電文形式（553相当）
         function reportToFakeEew(xml) {
             const rep = (xml.match(/<Report[\s\S]*<\/Report>/) || [''])[0] || xml;
@@ -4669,7 +4708,7 @@
                 time: jmaTimeToP2P(reportTime),
                 earthquake: { originTime: jmaTimeToP2P(originTime), hypocenter: hyp },
                 issue: { serial: serial || '', type: isWarning ? 'Warning' : 'Forecast', time: jmaTimeToP2P(reportTime) },
-                areas: [],
+                areas: isWarning ? jmaParseWarningAreas(body).map(function (name) { return { name: name, type: '警報' }; }) : [],
                 scaleMax: scaleMax,
                 accuracy: jmaParseAccuracy(body)
             };
@@ -5124,6 +5163,7 @@
                 hypoName: eq && eq.hypocenter ? eq.hypocenter.name : '',
                 magnitude: eq && eq.hypocenter ? eq.hypocenter.magnitude : null,
                 scaleMax: maxScaleToValue(msg.areas),
+                warningAreas: normalizeEewWarningAreas(msg.areas, true),
                 receivedAt: Date.now()
             };
         }
@@ -5200,6 +5240,7 @@
             const snap = snapshotFrom556(msg);
             snap.methods = Array.isArray(msg.methods) ? msg.methods.slice() : [];
             snap.accuracy = normalizeEewAccuracy(msg.accuracy);
+            snap.warningAreas = normalizeEewWarningAreas(msg.areas, false);
             if (!snap.hypoName && !snap.originTime) return;   // 震源も発生時刻も無い電文は表示に使わない
             const kind = snap.cancelled ? 'cancel' : eewKindFrom553(msg);
             const label = kind === 'warning' ? '警報' : (kind === 'cancel' ? '警報（取消）' : '予報');
@@ -5273,6 +5314,27 @@
             if (!t || t === '不明' || t === '0') return -1;
             return jmaScaleToValue(t);   // 5- → 45 / 5+ → 50 等の換算を共通化
         }
+        // 警報対象地域は明記された警報区分だけ採用。P2P 556のように区分を持たない警報専用電文は呼出側が許可する。
+        function normalizeEewWarningAreas(raw, allowUntypedWarning) {
+            if (!Array.isArray(raw)) return [];
+            const out = [], seen = Object.create(null);
+            raw.forEach(function (area) {
+                if (!area || typeof area !== 'object' || Array.isArray(area)) return;
+                const nameValue = typeof area.name === 'string' ? area.name : (typeof area.Chiiki === 'string' ? area.Chiiki : '');
+                const name = nameValue.trim();
+                if (!name) return;
+                const typeValue = typeof area.type === 'string' ? area.type : (typeof area.Type === 'string' ? area.Type : '');
+                const type = typeValue.trim();
+                const kindCode = area.kindCode == null ? '' : String(area.kindCode);
+                const explicitlyWarning = type === '警報' || type.toLowerCase() === 'warning' || area.isWarning === true || kindCode === '31';
+                const explicitlyOther = !!type && !explicitlyWarning;
+                if (!explicitlyWarning && (explicitlyOther || !allowUntypedWarning)) return;
+                if (seen[name]) return;
+                seen[name] = true;
+                out.push(name);
+            });
+            return out;
+        }
         // Wolfx Accuracy は任意項目。未提供・異常型でも表示処理が止まらないよう、文字列だけ採用。
         function normalizeEewAccuracy(raw) {
             const empty = { epicenter: '', depth: '', magnitude: '' };
@@ -5345,10 +5407,11 @@
                     eventId: j.EventID || '',
                     source: 'Wolfx API'
                 },
-                areas: (j.WarnArea || []).map(function (a) {
-                    return { name: a.Chiiki || '', scaleFrom: wolfxScaleToValue(a.Shindo1), scaleTo: wolfxScaleToValue(a.Shindo2),
-                        type: a.Type || '', arrivalTime: a.Time || '', arrive: a.Arrive || '' };
-                }),
+                areas: (Array.isArray(j.WarnArea) ? j.WarnArea : []).map(function (a) {
+                    if (!a || typeof a !== 'object' || Array.isArray(a)) return null;
+                    return { name: typeof a.Chiiki === 'string' ? a.Chiiki : '', scaleFrom: wolfxScaleToValue(a.Shindo1), scaleTo: wolfxScaleToValue(a.Shindo2),
+                        type: typeof a.Type === 'string' ? a.Type : '', arrivalTime: typeof a.Time === 'string' ? a.Time : '', arrive: typeof a.Arrive === 'string' ? a.Arrive : '' };
+                }).filter(Boolean),
                 methods: wolfxEewMethods(j),
                 accuracy: normalizeEewAccuracy(j.Accuracy),
                 isFinal: j.isFinal === true,
@@ -5767,6 +5830,7 @@
                     serial: (snap && snap.serial) || null,
                     methods: (snap && Array.isArray(snap.methods)) ? snap.methods.slice() : [],
                     accuracy: normalizeEewAccuracy(snap && snap.accuracy),
+                    warningAreas: normalizeEewWarningAreas(snap && snap.warningAreas, true),
                     at: at,
                     key: 'ws|warning|' + stamp,
                     awaitingQuakeInfo: jmaIsAwaitingQuakeInfo(sigMin, (snap && (snap.hypoName || snap.name)) || '')
@@ -5953,10 +6017,22 @@
             const band = document.getElementById('eewAnnounceBanner');
             const title = document.getElementById('eewAnnounceTitle');
             const sub = document.getElementById('eewAnnounceSub');
+            const areasLine = document.getElementById('eewAnnounceAreas');
             if (!band || !title || !sub) return;
             if (!eewState) { band.classList.add('hidden'); band.classList.remove('flex'); return; }
             if (eewBannerDismissedKey && eewBannerDismissedKey === eewState.key) { band.classList.add('hidden'); band.classList.remove('flex'); return; }
             band.dataset.eewKind = eewState.kind || '';
+            if (areasLine) {
+                const activeWarningAreas = eewState.kind === 'warning' ? normalizeEewWarningAreas(eewState.warningAreas, true) : [];
+                if (activeWarningAreas.length) {
+                    areasLine.textContent = '警報発表地域：' + activeWarningAreas.join('、');
+                    areasLine.className = 'text-[11px] sm:text-xs font-bold leading-snug mt-1 text-rose-200';
+                    areasLine.classList.remove('hidden');
+                } else {
+                    areasLine.textContent = '';
+                    areasLine.classList.add('hidden');
+                }
+            }
             const name = eewState.name ? eewState.name : '震源調査中';
             const when = eewState.jmaTime ? eewState.jmaTime : '';
             const src = eewState.jma ? '（気象庁公表）' : '';
@@ -6582,5 +6658,5 @@
             });
         }
     </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6dd6ab6592ad3e9',t:'MTc5NzkyNDU4MA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6dd6ab6592ad3e9',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6dd78842d1e9623',t:'MTc5NzkyNTE0Ng=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6dd78842d1e9623',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
