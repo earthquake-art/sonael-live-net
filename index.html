@@ -213,6 +213,24 @@
         .aft-s4  { background:#d9f99d; color:#0f172a; }
         .aft-other { background:#475569; color:#e2e8f0; }
 
+
+        /* v7.5: 日本語・長い英数字をスマートフォン幅でも読み切れるように折り返す */
+        #mainContainer, #mainContainer > *, #infoModal .max-w-4xl { min-width:0; }
+        #mainContainer p, #mainContainer li, #infoModal p, #infoModal li,
+        #networkStatusBanner, #dataFreshnessBanner, #detailEew, #detailEewNote,
+        #tsunamiSummary, #eewAnnounceTitle, #eewAnnounceSub, #eewAnnounceAreas,
+        .drawer-action, .drawer-hint { overflow-wrap:anywhere; word-break:normal; }
+        @media (min-width:1024px) {
+            #detailFactsGrid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+            #detailFactsGrid > div:nth-child(3), #detailFactsGrid > div:nth-child(4), #detailFactsGrid > div:nth-child(5) { grid-column:span 2 / span 2; }
+        }
+        @media (max-width:640px) {
+            #networkStatusBanner { padding-left:12px; padding-right:12px; line-height:1.45; }
+            #mainContainer .whitespace-nowrap:not(th):not(td):not(.font-mono) { white-space:normal !important; }
+            #tsunamiUpdatedAt { white-space:normal !important; text-align:right; line-height:1.25; }
+            #monitorBar > div { align-items:flex-start; }
+            #wsStatePill, #tsunamiStateBadge, #eewStateBadge { white-space:normal; min-width:0; }
+        }
     </style>
 </head>
 <body class="antialiased">
@@ -237,7 +255,7 @@
                     <div class="flex items-center gap-1.5 sm:gap-2 mb-0.5">
                         <h1 class="text-base sm:text-lg md:text-xl font-black tracking-tight text-white truncate">ソナエール</h1>
                         <span class="text-[9px] sm:text-[10px] font-extrabold px-1.5 sm:px-2 py-0.5 rounded-full bg-red-600 text-white tracking-wider border border-red-400 shadow-sm animate-pulse shrink-0">LIVE</span>
-                        <button id="versionBadge" onclick="openModal('changelog')" class="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-700 text-emerald-400 border border-emerald-500/40 hover:bg-slate-600 transition shrink-0">v7.3</button>
+                        <button id="versionBadge" onclick="openModal('changelog')" class="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-700 text-emerald-400 border border-emerald-500/40 hover:bg-slate-600 transition shrink-0">v7.5</button>
                     </div>
                     <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
                         <!-- 緑のリアルタイム時計 -->
@@ -266,6 +284,7 @@
             </div>
         </div>
     </header>
+    <div id="dataFreshnessBanner" class="hidden px-3 py-1.5 text-[10px] sm:text-xs font-bold bg-amber-500/15 text-amber-200 border-b border-amber-500/30" role="status" aria-live="polite"></div>
 
     <!-- ▼▼▼ v1.3 常時表示モニターバー ▼▼▼ -->
     <div id="monitorBar" class="bg-slate-800/80 border-b border-slate-700/80 flex-shrink-0 z-30">
@@ -276,7 +295,7 @@
             <span class="text-slate-700 hidden sm:inline">|</span>
             <span id="peerCountBadge" class="hidden sm:inline text-slate-400 shrink-0" title="P2P地震情報ネットワークの推定ピア数">P2P <span id="peerCountValue" class="text-sky-300 font-bold">--</span> peers</span>
             <span id="userReportBadge" class="hidden md:inline text-slate-400 shrink-0" title="ユーザー体感報告（561/9611）">体感 <span id="userReportValue" class="text-violet-300 font-bold">--</span></span>
-            <span id="tsunamiStateBadge" class="shrink-0 text-slate-400" title="津波警報・注意報の発表状況">津波 <span id="tsunamiStateValue" class="text-slate-400 font-bold">なし</span></span>
+            <span id="tsunamiStateBadge" class="shrink-0 text-amber-300" title="現在の津波発表状況を確認中">津波 <span id="tsunamiStateValue" class="text-amber-300 font-bold">状態確認中</span></span>
             <span id="eewStateBadge" class="shrink-0 text-slate-400" title="緊急地震速報（警報・予報）の発表状況">EEW <span id="eewStateValue" class="text-slate-400 font-bold">なし</span></span>
             <span id="lastAlertText" class="text-slate-500 min-w-0 flex-1 basis-[36rem] max-w-full break-words leading-tight" title="最新のアラートログ">監視を開始しています…</span>
             <span class="flex-1"></span>
@@ -324,7 +343,7 @@
                 </div>
 
                 <p id="detailHypocenterUpdate" class="hidden text-xs text-amber-300 mb-1"></p>
-                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-3 text-xs sm:text-sm bg-slate-900/80 p-2.5 sm:p-3.5 rounded-lg border border-slate-700/80 mb-1">
+                <div id="detailFactsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-3 text-xs sm:text-sm bg-slate-900/80 p-2.5 sm:p-3.5 rounded-lg border border-slate-700/80 mb-1">
                     <div>
                         <span class="text-[9px] sm:text-[11px] text-slate-400 font-bold block mb-0.5">マグニチュード</span>
                         <span id="detailMagnitude" class="font-extrabold text-amber-400 text-base sm:text-lg md:text-xl">-.-</span>
@@ -337,12 +356,16 @@
                         <span class="text-[9px] sm:text-[11px] text-slate-400 font-bold block mb-0.5">震源位置 (緯度/経度)</span>
                         <span id="detailCoords" class="font-semibold text-sky-300 text-xs sm:text-sm leading-snug block">---</span>
                     </div>
-                    <div>
-                        <span class="text-[9px] sm:text-[11px] text-slate-400 font-bold block mb-0.5">緊急地震速報</span>
+                    <div class="col-span-2 sm:col-span-1 min-w-0">
+                        <span class="text-[9px] sm:text-[11px] text-slate-400 font-bold block mb-0.5">この地震の緊急地震速報</span>
                         <span id="detailEew" class="font-bold text-xs sm:text-sm leading-snug block">---</span>
                         <span id="detailEewNote" class="hidden mt-1 text-[9px] sm:text-[10px] text-slate-400 leading-snug block"></span>
+                        <div class="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-sky-500">
+                            <a href="https://www.data.jma.go.jp/eew/data/nc/fc_hist/index.html" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2">気象庁EEW予報一覧 ↗</a>
+                            <a href="https://www.data.jma.go.jp/eew/data/nc/pub_hist/index.html" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2">警報一覧 ↗</a>
+                        </div>
                     </div>
-                    <div>
+                    <div class="col-span-2 sm:col-span-1 min-w-0">
                         <span class="text-[9px] sm:text-[11px] text-slate-400 font-bold block mb-0.5">津波情報</span>
                         <span id="detailTsunami" class="font-semibold text-slate-200 text-xs sm:text-sm leading-snug block">---</span>
                     </div>
@@ -355,13 +378,17 @@
             <section id="tsunamiMonitorPanel" class="dark-surface rounded-xl border p-3 sm:p-4 shadow-lg">
                 <div class="flex items-center justify-between border-b border-slate-700 pb-2 mb-2 gap-2">
                     <h3 class="font-bold text-slate-200 text-xs sm:text-sm md:text-base flex items-center gap-1.5 min-w-0">🌊 津波モニター
-                        <span id="tsunamiLevelBadge" class="text-[9px] sm:text-[10px] font-extrabold px-2 py-0.5 rounded bg-slate-700 text-slate-400 border border-slate-600 whitespace-nowrap">発表なし</span>
+                        <span id="tsunamiLevelBadge" class="text-[9px] sm:text-[10px] font-extrabold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 whitespace-nowrap">状態確認中</span>
                     </h3>
-                    <span id="tsunamiUpdatedAt" class="text-[8px] sm:text-[9px] text-slate-500 font-mono whitespace-nowrap"></span>
+                    <span id="tsunamiUpdatedAt" class="text-[8px] sm:text-[9px] text-slate-500 font-mono whitespace-nowrap">最新状態 未取得</span>
                 </div>
-                <p id="tsunamiSummary" class="text-[10px] sm:text-[11px] text-slate-400 leading-relaxed">津波警報・津波注意報の発表はありません。</p>
+                <p id="tsunamiSummary" class="text-[10px] sm:text-[11px] text-slate-400 leading-relaxed">現在の津波警報・注意報の有無を確認中です。</p>
                 <div id="tsunamiAreasList" class="hidden space-y-1.5 max-h-44 sm:max-h-52 overflow-y-auto pr-1"></div>
-                <p class="text-[8px] sm:text-[9px] text-slate-600 mt-2 leading-snug">※P2P地震情報 API (code 552: 津波警報・注意報・予報) に基づく速報です。最終的な避難判断は気象庁・自治体の発表に従ってください。</p>
+                <div class="flex flex-wrap gap-x-3 gap-y-1 mt-2 text-[9px] sm:text-[10px]">
+                    <a href="https://www.jma.go.jp/bosai/map.html#contents=tsunami" target="_blank" rel="noopener noreferrer" class="text-sky-400 underline underline-offset-2">気象庁の津波情報 ↗</a>
+                    <a href="https://www.jma.go.jp/bosai/map.html#contents=earthquake" target="_blank" rel="noopener noreferrer" class="text-sky-400 underline underline-offset-2">気象庁の地震情報 ↗</a>
+                </div>
+                <p class="text-[8px] sm:text-[9px] text-slate-500 mt-1 leading-snug">速報の取得元：Wolfx／P2P地震情報（code 552）。公式発表・避難判断は気象庁・自治体の情報を確認してください。</p>
             </section>
             <!-- ▲▲▲ v1.3 津波モニター ▲▲▲ -->
 
@@ -436,7 +463,7 @@
         <div class="max-w-[1600px] mx-auto px-4 flex justify-center items-center gap-4 text-xs font-bold flex-wrap">
             <button onclick="openModal('guide')" class="text-slate-400 hover:text-white transition underline decoration-slate-600 underline-offset-4">利用規約・ガイドライン・情報取得元</button>
             <span class="text-slate-600">|</span>
-            <button onclick="openModal('changelog')" class="text-emerald-400 hover:text-emerald-300 transition underline decoration-emerald-600/50 underline-offset-4 flex items-center gap-1">✨ アップデート履歴 (v7.3)</button>
+            <button onclick="openModal('changelog')" class="text-emerald-400 hover:text-emerald-300 transition underline decoration-emerald-600/50 underline-offset-4 flex items-center gap-1">✨ アップデート履歴 (v7.5)</button>
         </div>
     </footer>
 
@@ -446,7 +473,7 @@
             <div class="p-3 sm:p-4 border-b border-slate-700 flex justify-between items-center bg-slate-900 shrink-0">
                 <div class="flex items-center gap-2 sm:gap-4">
                     <button id="tabBtnGuide" onclick="switchModalTab('guide')" class="pb-1 text-xs sm:text-sm font-bold border-b-2 border-emerald-400 text-emerald-400 flex items-center gap-1.5 transition">🛡️ 利用規約・ガイドライン・取得元</button>
-                    <button id="tabBtnChange" onclick="switchModalTab('changelog')" class="pb-1 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-1.5 transition">✨ 履歴 (v7.3)</button>
+                    <button id="tabBtnChange" onclick="switchModalTab('changelog')" class="pb-1 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-1.5 transition">✨ 履歴 (v7.5)</button>
                 </div>
                 <button onclick="closeModal()" class="text-slate-400 hover:text-white transition p-1 text-sm font-bold">✕ 閉じる</button>
             </div>
@@ -461,7 +488,7 @@
                             <ul class="space-y-1.5 list-disc list-inside text-slate-300 ml-1">
                                 <li><strong class="text-white">API配信基盤：</strong>緊急地震速報の予報・警報はWolfx Open API（気象庁公式電文のJSON化）を主に受信し、地震一覧・津波情報もWolfxのWebSocket/JSON APIを優先します。各地の震度・震源要素はイベントIDで照合した地震詳細APIを利用し、気象庁XMLおよびP2P地震情報（code 551/552/554/556）を照合・障害時のフォールバックとして維持します。P2Pピア数・ユーザー体感報告（555/561/9611）も参考表示します。</li>
                                 <li><strong class="text-white">WebSocketリアルタイム配信：</strong>緊急地震速報・地震一覧・津波情報はWolfx Open API（jma_eew／jma_eqlist／jma_tsunami）のWebSocketを主経路として受信します。気象庁XML電文とP2P地震情報のWebSocketも照合・フォールバック用に維持します。発表データは受信次第画面へ反映します（平常時に電文が流れないのはプッシュ方式の仕様です）。なお、地震発生から気象庁の発表までは、緊急地震速報（警報）でも数秒〜十数秒、震度速報は約1分、震源に関する情報・各地の震度に関する情報は約1〜5分かかります。</li>
-                                <li><strong class="text-white">自動再接続・フォールバック：</strong>切断時は指数バックオフで自動的に再接続し、再接続のたびに、またタブへ戻った際に、HTTP「/v2/history」で最新状態を自動補完します。さらにWS監視中も60秒ごとにHTTPで照合するフェイルセーフを備えています（v2.2〜）。ネットワーク環境によりWebSocketが接続できない場合は、HTTPポーリング（15秒／30秒／60秒）へ自動的に切り替わり、5分ごとにWS復旧を自動確認します。</li>
+                                <li><strong class="text-white">自動再接続・フォールバック：</strong>切断時は指数バックオフで自動的に再接続し、再接続のたびに、またタブへ戻った際に、HTTP「/v2/history」で最新状態を自動補完します。さらにWS監視中も60秒ごとにHTTPで照合するフェイルセーフを備えています（v2.2〜）。ネットワーク環境によりWebSocketが接続できない場合は、HTTPポーリング（15秒／30秒／60秒）へ自動的に切り替わり、60秒ごとにWS復旧を自動確認します。</li>
                                 <li><strong class="text-white">緊急地震速報（予報・警報）の裏側処理：</strong>緊急地震速報は、画面上のパネル表示・専用アラート音・自動読上げは行いません。受信した電文はモニターバーのログへ静かに記録した上で、551（震度速報・震源情報）と発生時刻±90秒で自動相関し、該当する地震の詳細画面の「緊急地震速報」欄に、実際に発表された内容どおりに記載します（警報・code 556 →「【警報】（受信済・第N報）」、警報の取消 →「【警報】（発表後取消）」、予報の検知・code 554 →「【予報】（受信済）」）。EEWを受信したにもかかわらず観測された最大震度が震度3以下だった場合は、「緊急地震速報【予報】／【警報】」とだけ記載します。第N報の続報更新の検知（いずれも画面遷移・音声を伴わない裏側処理です）にも対応します。</li>
                                 <li><strong class="text-white">津波モニター（Wolfx jma_tsunami／P2P code 552）：</strong>大津波警報・津波警報・津波注意報・予報の区分、対象沿岸、予想される高さ、第1波到達予想や即時避難の呼びかけ、公式解除を表示します。Wolfx情報の信頼期限を過ぎた場合は「解除」と断定せず、最新の公式情報確認を促します。地震詳細の津波情報は気象庁電文に基づく参考表示です。</li>
                                 <li><strong class="text-white">参考表示について：</strong>モニターバーに表示される「P2Pピア数」と「ユーザー体感報告（561 / 9611）」は、P2Pネットワークの状態とユーザーの体感の集計に基づく参考値であり、気象庁その他の公的機関による発表ではありません。</li>
@@ -514,19 +541,44 @@
                     <!-- v1.9 -->
                     <!-- v2.0 -->
                     <!-- v2.1 -->
-                    <!-- 最新版 v7.3 -->
+                    <!-- 最新版 v7.5 -->
                     <div class="bg-slate-900/60 p-4 rounded-lg border border-emerald-500/40 shadow">
                         <div class="flex items-center justify-between mb-2">
                             <span class="text-xs sm:text-sm font-black text-emerald-400 flex items-center gap-1.5">
-                                <span class="bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded border border-emerald-500/30">v7.3</span>
-                                🎯 EEW精度情報を必要なときだけ詳細表示・津波期限切れ表示を明確化
+                                <span class="bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded border border-emerald-500/30">v7.5</span>
+                                🧩 PC・スマホの情報欄レイアウトとWebSocket再接続を改善
                             </span>
                             <span class="text-[10px] text-emerald-400 font-mono font-bold">LATEST</span>
                         </div>
                         <ul class="space-y-1.5 list-disc list-inside text-xs text-slate-300">
-                            <li>Wolfx APIのAccuracy.Epicenter／Depth／Magnitudeと、気象庁XMLのAccuracy各rankは、速報欄の「精度情報を見る」を開いたときだけ表示します。</li>
-                            <li>文字列以外・未提供値は安全に無視し、通常の速報表示をすっきり保ちます。「精度情報」と「精査済み」の判定は混同しません。</li>
-                            <li>津波予報の期限切れは「前回情報期限切れ／現在の警報状況は未確認」と明記し、発表中と誤解しにくくしました。</li>
+                            <li>PCは地震詳細の震源・EEW・津波欄を広く再配置し、スマートフォンでも本文・通知・カードの長文が画面幅に合わせて読みやすく折り返すよう調整しました。</li>
+                            <li>WebSocketの接続タイムアウト、短時間切断を数える安定接続判定、再接続バックオフの改善、オフライン時の再試行停止とオンライン復帰時の即時再接続を追加しました。連続失敗時はHTTP監視へ退避し、復旧確認を従来より短い間隔で行います。</li>
+                            <li>津波情報を「発表中・解除・発表なし（Wolfxで確認済み）・状態不明・前回情報期限切れ」に分け、未確認を「発表なし」と誤認しないようにしました。</li>
+                            <li>気象庁の地震・津波・EEW予報・警報の公式情報一覧へ移動できるリンクを追加しました。</li>
+                            <li>選択中の地震に対するEEWの発表実績と、現在発表中のEEW状態を見出しで区別。最終受信から3分以上またはオフライン時は鮮度注意を表示します。</li>
+                        </ul>
+                    </div>
+                    <!-- v7.4 -->
+                    <div class="bg-slate-900/40 p-4 rounded-lg border border-slate-700/60 shadow">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs sm:text-sm font-bold text-slate-300 flex items-center gap-1.5">
+                                <span class="bg-slate-800 text-slate-400 px-2 py-0.5 rounded border border-slate-600">v7.4</span>
+                                🛡️ 情報の状態・鮮度を明示し、公式情報への導線を追加
+                            </span>
+                        </div>
+                        <ul class="space-y-1.5 list-disc list-inside text-xs text-slate-300"><li>津波情報の状態を区別し、公式情報へのリンクと最終受信時刻の注意表示を追加しました。</li></ul>
+                    </div>
+                    <!-- v7.3 -->
+                    <div class="bg-slate-900/40 p-4 rounded-lg border border-slate-700/60 shadow">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs sm:text-sm font-bold text-slate-300 flex items-center gap-1.5">
+                                <span class="bg-slate-800 text-slate-400 px-2 py-0.5 rounded border border-slate-600">v7.3</span>
+                                🎯 EEW精度情報を必要なときだけ詳細表示・津波期限切れ表示を明確化
+                            </span>
+                        </div>
+                        <ul class="space-y-1.5 list-disc list-inside text-xs text-slate-300">
+                            <li>EEW精度情報は必要時のみ詳細表示し、未提供値は無視します。</li>
+                            <li>津波期限切れを解除と混同しない表示にし、VXSE61監視ログと最新60件保持・30件初期表示を追加しました。</li>
                         </ul>
                     </div>
                     <!-- v7.2 -->
@@ -1529,7 +1581,7 @@
                     <button onclick="runDemoScenario('quake')" class="demo-fire">地震</button>
                 </div>
                 <p class="drawer-section-title mt-5">ヘルプ</p>
-                <button onclick="closeAppDrawer();openModal('changelog')" class="drawer-action">✨ アップデート履歴 <span class="drawer-action-note">v7.3</span></button>
+                <button onclick="closeAppDrawer();openModal('changelog')" class="drawer-action">✨ アップデート履歴 <span class="drawer-action-note">v7.5</span></button>
                 <button onclick="closeAppDrawer();openModal('guide')" class="drawer-action mt-2">ℹ️ 情報取得元・利用案内</button>
                 <button onclick="closeAppDrawer();readAloud()" class="drawer-action mt-2">🔊 現在の地震情報を読み上げ</button>
             </div>
@@ -2436,6 +2488,9 @@
         let lastApiDataSignature = ""; 
         let historicalArchive = [];
         let currentListMode = "realtime"; 
+        const LIVE_EVENT_RETAIN_LIMIT = 60;
+        const LIVE_EVENT_INITIAL_RENDER = 30;
+        let realtimeVisibleLimit = LIVE_EVENT_INITIAL_RENDER;
         let isFetching = false;
         let currentIntervalMs = 15000;
         let lastClockSecond = -1;
@@ -2902,6 +2957,7 @@
                 currentIntervalMs = 0;
                 const select = document.getElementById('autoUpdateSelect');
                 if (select && select.value !== 'auto') select.value = 'auto';
+                wsAutoFallback = false;
                 wsReconnectAttempt = 0;
                 startWsReconcileLoop();
                 startRealtimeWs();
@@ -2910,6 +2966,7 @@
                 return;
             }
             currentMode = 'poll';
+            wsAutoFallback = false;
             currentIntervalMs = parseInt(intervalMs, 10);
             stopWsReconcileLoop();
             stopRealtimeWs();
@@ -3022,9 +3079,11 @@
             const banner = document.getElementById('networkStatusBanner');
             if (!banner) return;
             if (!isOnline) {
+                if (typeof renderDataFreshness === 'function') renderDataFreshness();
                 banner.textContent = 'オフラインです - 接続を確認してください';
                 banner.className = 'fixed top-0 left-0 w-full py-2 text-center text-xs sm:text-sm font-bold text-white z-[100] transition-transform duration-300 translate-y-0 bg-red-600 shadow-md';
             } else {
+                if (typeof renderDataFreshness === 'function') renderDataFreshness();
                 if (!isInitial) {
                     banner.textContent = 'オンラインに復帰しました';
                     banner.className = 'fixed top-0 left-0 w-full py-2 text-center text-xs sm:text-sm font-bold text-white z-[100] transition-transform duration-300 translate-y-0 bg-emerald-600 shadow-md';
@@ -3144,14 +3203,29 @@
                 setInterval(syncStandardTime, 60000);
 
                 updateNetworkStatus(navigator.onLine, true);
-                window.addEventListener('online', function() { 
-                    updateNetworkStatus(true, false); 
+                window.addEventListener('online', function() {
+                    updateNetworkStatus(true, false);
                     syncStandardTime();
+                    if (currentMode === 'ws' && (!ws || ws.readyState > 1)) { clearTimeout(wsReconnectTimer); wsReconnectTimer = null; wsReconnectAttempt = 0; startRealtimeWs(); }
+                    else if (currentMode === 'poll' && wsAutoFallback) probeWsUpgrade();
+                    if (!wolfxEewWs || wolfxEewWs.readyState > 1) startWolfxEew();
                     if (!wolfxEqlistWs || wolfxEqlistWs.readyState > 1) startWolfxAuxSocket('eqlist');
                     if (!wolfxTsunamiWs || wolfxTsunamiWs.readyState > 1) startWolfxAuxSocket('tsunami');
                     fetchWolfxEqDetail();
                 });
-                window.addEventListener('offline', function() { updateNetworkStatus(false, false); });
+                window.addEventListener('offline', function() {
+                    updateNetworkStatus(false, false);
+                    clearTimeout(wsReconnectTimer); wsReconnectTimer = null;
+                    clearMainWsTimers(); stopWsWatchdog();
+                    if (ws) { const off = ws; ws = null; try { off.onclose = null; off.close(); } catch (e) { /* noop */ } }
+                    setWsState('idle');
+                    stopWolfxEew(false);
+                    clearTimeout(wolfxEqlistRetryTimer); wolfxEqlistRetryTimer = null;
+                    clearTimeout(wolfxTsunamiRetryTimer); wolfxTsunamiRetryTimer = null;
+                    clearInterval(wolfxEqlistPollTimer); wolfxEqlistPollTimer = null;
+                    [wolfxEqlistWs, wolfxTsunamiWs].forEach(function(off) { if (off) { clearTimeout(off._connectTimer); clearTimeout(off._stableTimer); try { off.onclose = null; off.close(); } catch (e) { /* noop */ } } });
+                    wolfxEqlistWs = null; wolfxTsunamiWs = null;
+                });
                 document.addEventListener('visibilitychange', function() {
                     if (document.visibilityState === 'visible') {
                         if (monitorSettings.wakeLock && !wakeLockSentinel) { requestWakeLock(); }
@@ -3217,7 +3291,7 @@
             let processedApiList = [];
 
             for (let g = 0; g < groupOrder.length; g = g + 1) {
-                if (processedApiList.length >= 30) break;
+                if (processedApiList.length >= LIVE_EVENT_RETAIN_LIMIT) break;
                 const key = groupOrder[g];
                 const reports = groupedMap.get(key);
                 if (!reports || reports.length === 0) continue;
@@ -3415,15 +3489,15 @@
                 const eewFalseAlarm = eewMatched && scaleVal !== -1 && scaleVal <= 30;
                 let eewStatusText;
                 if (eewFalseAlarm) {
-                    eewStatusText = eewMatchType === 'warning' ? "緊急地震速報【警報】" : "緊急地震速報【予報】";
+                    eewStatusText = eewMatchType === 'warning' ? "緊急地震速報【警報】（発表あり）" : "緊急地震速報【予報】（発表あり）";
                 } else if (eewMatchType === 'warning') {
                     eewStatusText = eewSourceJma
-                        ? "緊急地震速報【警報】"
-                        : "緊急地震速報【警報】（受信済" + (eewMatchSerial ? "・第" + eewMatchSerial + "報" : "") + "）";
+                        ? "緊急地震速報【警報】（発表あり）"
+                        : "緊急地震速報【警報】（発表あり・受信済" + (eewMatchSerial ? "・第" + eewMatchSerial + "報" : "") + "）";
                 } else if (eewMatchType === 'cancelled') {
                     eewStatusText = "緊急地震速報【警報】（発表後取消）";
                 } else if (eewMatchType === 'forecast') {
-                    eewStatusText = eewSourceJma ? "緊急地震速報【予報】" : "緊急地震速報【予報】（受信済）";
+                    eewStatusText = eewSourceJma ? "緊急地震速報【予報】（発表あり）" : "緊急地震速報【予報】（発表あり・受信済）";
                 } else if (isForeign) {
                     eewStatusText = "遠地地震";
                 } else {
@@ -3439,8 +3513,12 @@
                 // ライブ地震エントリのIDは「地震（同一発生時刻グループ）ごと」に固定する
                 // （最新電文が届くたびにIDが変わると、選択中の詳細画面が古い描画のまま固定されてしまうため）
                 const stableEntryId = 'eq-' + String(key).replace(/[^0-9A-Za-z_-]/g, '-');
+                const officialEventId = reports.map(function (r) {
+                    return r.jmaEventId || ((String(r.id).match(/^jma-(\d{14})-/) || [])[1]) || '';
+                }).find(Boolean) || '';
                 processedApiList.push({
                     id: stableEntryId,
+                    jmaEventId: officialEventId,
                     isHistorical: false,
                     isForeign: isForeign,
                     isScalePrompt: isScalePrompt,
@@ -3596,6 +3674,7 @@
             
             let html = "";
             let matchCount = 0;
+            let renderedCount = 0;
 
             // v4.4: 余震・前震は本震カードの下にまとめて表示するため、単独では並べない
             const childIds = {};
@@ -3623,6 +3702,8 @@
                 }
 
                 matchCount = matchCount + 1;
+                if (currentListMode === "realtime" && isSearchEmpty && renderedCount >= realtimeVisibleLimit) continue;
+                renderedCount = renderedCount + 1;
 
                 // v4.4: カード描画（余震・前震は本震の下に折りたたみ表示）
                 const renderCard = function (item, isChild) {
@@ -3688,12 +3769,24 @@
                 }
             }
 
-            countEl.textContent = matchCount + "件";
+            const hasMoreRealtime = currentListMode === "realtime" && isSearchEmpty && renderedCount < matchCount;
+            countEl.textContent = hasMoreRealtime
+                ? renderedCount + "件表示 / 全" + matchCount + "件"
+                : matchCount + "件";
+            if (hasMoreRealtime) {
+                html += '<button type="button" onclick="showMoreRealtime()" class="w-full mt-2 py-2 rounded-lg border border-slate-600 bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">もっと見る（残り' + (matchCount - renderedCount) + '件）</button>';
+            }
             if (matchCount === 0) {
                 listEl.innerHTML = '<div class="p-4 text-center text-slate-500 text-xs sm:text-sm">該当する地震は見つかりませんでした。</div>';
             } else {
                 listEl.innerHTML = html;
             }
+        }
+
+        function showMoreRealtime() {
+            if (currentListMode !== "realtime") return;
+            realtimeVisibleLimit = LIVE_EVENT_RETAIN_LIMIT;
+            filterList();
         }
 
         // v4.3: 余震・前震（震度5弱以上）パネル
@@ -4216,6 +4309,9 @@
         let wsState = 'idle';             // idle | connecting | open | reconnecting
         let wsReconnectAttempt = 0;
         let wsReconnectTimer = null;
+        let wsConnectTimer = null;
+        let wsStableTimer = null;
+        let wsAutoFallback = false;
         let wsWatchdogTimer = null;
         let lastWsMessageAt = 0;
         let lastTopEqKey = null;
@@ -4235,6 +4331,7 @@
         let wakeLockSentinel = null;
         let audioCtx = null;
         let wsProbeTimer = null;
+        let wsProbeInFlight = false;
         let wsReconcileTimer = null;
 
         // ---------- 安全な保存/APIラッパー ----------
@@ -4360,13 +4457,45 @@
         }
 
         // ---------- 監視ログ (モニターバー) ----------
-        function pushMonitorLog(message) {
+        function pushMonitorLog(message, action) {
             const el = document.getElementById('lastAlertText');
             if (!el) return;
             const now = getAccurateJSTDate();
             const ts = String(now.getUTCHours()).padStart(2, '0') + ':' + String(now.getUTCMinutes()).padStart(2, '0') + ':' + String(now.getUTCSeconds()).padStart(2, '0');
-            el.textContent = ts + ' ' + message;
-            el.title = ts + ' ' + message;
+            const fullText = ts + ' ' + message;
+            el.textContent = fullText;
+            el.title = action ? fullText + '（クリックで該当地震を表示）' : fullText;
+            el.onclick = typeof action === 'function' ? action : null;
+            el.onkeydown = typeof action === 'function' ? function (event) {
+                if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); action(); }
+            } : null;
+            if (typeof action === 'function') {
+                el.classList.add('cursor-pointer', 'underline', 'underline-offset-2');
+                el.setAttribute('role', 'button'); el.tabIndex = 0;
+            } else {
+                el.classList.remove('cursor-pointer', 'underline', 'underline-offset-2');
+                el.removeAttribute('role'); el.removeAttribute('tabindex');
+            }
+        }
+        const hypocenterRevisionLogKeys = new Set();
+        function logHypocenterRevisionOnce(eventId, reportTime, hypocenter) {
+            if (!eventId || !reportTime || !hypocenter) return;
+            const reportMs = parseJstTime(reportTime).getTime();
+            const timeKey = Number.isFinite(reportMs) ? String(Math.floor(reportMs / 60000)) : String(reportTime).slice(0, 16);
+            const matchingEvent = (combinedData || []).find(function (item) {
+                return !item.isHistorical && String(item.jmaEventId || '') === String(eventId);
+            });
+            if (!matchingEvent) return;
+            const key = String(eventId) + '|' + timeKey;
+            if (hypocenterRevisionLogKeys.has(key)) return;
+            hypocenterRevisionLogKeys.add(key);
+            if (hypocenterRevisionLogKeys.size > 300) hypocenterRevisionLogKeys.delete(hypocenterRevisionLogKeys.values().next().value);
+            const mag = Number(hypocenter.magnitude), depth = Number(hypocenter.depth);
+            pushMonitorLog('震源要素を更新（精査値）：' + (hypocenter.name || '震源名不明')
+                + (Number.isFinite(mag) && mag >= 0 ? ' M' + mag.toFixed(1) : '')
+                + (Number.isFinite(depth) && depth >= 0 ? ' 深さ' + depth + 'km' : ''), function () {
+                    selectEarthquake(matchingEvent.id, false);
+                });
         }
 
         // ---------- WS ステータス表示 ----------
@@ -4392,7 +4521,7 @@
             } else if (next === 'reconnecting') {
                 apply('w-2 h-2 rounded-full bg-amber-500 animate-pulse inline-block', 'WS 再接続中(' + wsReconnectAttempt + ')', '指数バックオフで自動再接続しています', '再接続中', 'text-amber-400');
             } else if (next === 'failed') {
-                apply('w-2 h-2 rounded-full bg-amber-600 inline-block', 'HTTP 監視中', 'WebSocketに接続できないためHTTPポーリング(15秒)で監視しています。5分おきにWS復旧を自動確認し、復旧したらWSへ戻します。', 'HTTP 監視', 'text-amber-500');
+                apply('w-2 h-2 rounded-full bg-amber-600 inline-block', 'HTTP 監視中', 'WebSocketに接続できないためHTTPポーリング(15秒)で監視しています。60秒ごとにWS復旧を自動確認し、復旧したらWSへ戻します。', 'HTTP 監視', 'text-amber-500');
             } else {
                 apply('w-2 h-2 rounded-full bg-slate-500 inline-block', 'WS 停止', 'WebSocketは停止中です (HTTPポーリングまたは手動更新)', 'WS 停止', 'text-slate-400');
             }
@@ -4755,7 +4884,7 @@
             }
             // 起動時にも最新の修正を復元する。取得失敗時は未処理のままにして再試行。
             const revisions = parseFeedEntries(xml).filter(e => /VXSE61/.test(e.id));
-            revisions.slice(0, 30).forEach(function (e) {
+            revisions.slice(0, 60).forEach(function (e) {
                 if (!e.link || jmaSeenReports[e.id]) return;
                 jmaSeenReports[e.id] = 'loading';
                 jmaXhr(e.link).then(function (txt) {
@@ -4763,7 +4892,7 @@
                     if (msg) {
                         mergeLiveReport(msg);
                         processLiveDataFromStore(false, true);
-                        pushMonitorLog('気象庁が震源情報を更新：' + msg.earthquake.hypocenter.name + ' M' + msg.earthquake.hypocenter.magnitude + ' 深さ' + msg.earthquake.hypocenter.depth + 'km');
+                        logHypocenterRevisionOnce(msg.jmaEventId, msg.issue.time, msg.earthquake.hypocenter);
                     }
                     jmaSeenReports[e.id] = true;
                 }).catch(function () { delete jmaSeenReports[e.id]; });
@@ -4980,82 +5109,107 @@
             else if (typeof renderEewAnnounceBanner === 'function') renderEewAnnounceBanner();
             updateLastReceivedTime();
         }
-        function updateLastReceivedTime() {
+        let lastDataCheckAt = 0;
+        let lastDataCheckLabel = '';
+        function renderDataFreshness() {
             const fetchTimeEl = document.getElementById('lastFetchTime');
-            if (!fetchTimeEl) return;
-            const jst = getAccurateJSTDate();
-            const timeStr = String(jst.getUTCHours()).padStart(2, '0') + ':' + String(jst.getUTCMinutes()).padStart(2, '0') + ':' + String(jst.getUTCSeconds()).padStart(2, '0');
-            fetchTimeEl.innerHTML = '最終受信: <span class="text-emerald-400 font-bold">' + timeStr + '</span>';
+            const banner = document.getElementById('dataFreshnessBanner');
+            const ageMs = lastDataCheckAt ? Date.now() - lastDataCheckAt : Infinity;
+            const stale = !navigator.onLine || ageMs > 180000;
+            if (fetchTimeEl) {
+                const label = lastDataCheckLabel || '未取得';
+                fetchTimeEl.innerHTML = stale
+                    ? '最終確認: <span class="text-amber-300 font-bold">' + label + (lastDataCheckAt ? '（更新遅延）' : '') + '</span>'
+                    : '最終確認: <span class="text-emerald-400 font-bold">' + label + '</span>';
+                fetchTimeEl.title = stale
+                    ? '最新データを3分以上確認できていません。最新情報とは限りません。'
+                    : '直近の通信確認時刻。地震の発生時刻・発表時刻とは異なります。';
+            }
+            if (banner) {
+                if (stale && lastDataCheckAt) {
+                    const mins = Math.max(1, Math.floor(ageMs / 60000));
+                    banner.textContent = !navigator.onLine
+                        ? 'オフラインです。最後に確認できたデータは ' + lastDataCheckLabel + ' です。最新情報ではない可能性があります。'
+                        : '情報の更新が遅れています（最終確認 ' + lastDataCheckLabel + '・約' + mins + '分前）。最新情報ではない可能性があります。';
+                    banner.classList.remove('hidden');
+                } else if (stale && !lastDataCheckAt && !navigator.onLine) {
+                    banner.textContent = 'オフラインです。最新の地震・津波情報を取得できません。';
+                    banner.classList.remove('hidden');
+                } else {
+                    banner.textContent = '';
+                    banner.classList.add('hidden');
+                }
+            }
         }
+        function updateLastReceivedTime() {
+            const jst = getAccurateJSTDate();
+            lastDataCheckAt = Date.now();
+            lastDataCheckLabel = String(jst.getUTCHours()).padStart(2, '0') + ':' + String(jst.getUTCMinutes()).padStart(2, '0') + ':' + String(jst.getUTCSeconds()).padStart(2, '0');
+            renderDataFreshness();
+        }
+        setInterval(renderDataFreshness, 15000);
 
         // ---------- WebSocket 接続管理 ----------
+        const WS_CONNECT_TIMEOUT_MS = 12000;
+        const WS_STABLE_RESET_MS = 60000;
+        function clearMainWsTimers() {
+            clearTimeout(wsConnectTimer); wsConnectTimer = null;
+            clearTimeout(wsStableTimer); wsStableTimer = null;
+        }
         function startRealtimeWs() {
-            stopWsWatchdog();
-            clearTimeout(wsReconnectTimer);
-            if (ws) {
-                const stale = ws;
-                ws = null;
-                try { stale.onclose = null; stale.onerror = null; stale.onmessage = null; stale.close(); } catch (e) { /* noop */ }
-            }
-            setWsState('connecting');
-            lastWsMessageAt = Date.now();
+            if (currentMode !== 'ws') return;
+            if (!navigator.onLine) { setWsState('idle'); return; }
+            if (ws && (ws.readyState === WebSocket.CONNECTING || ws.readyState === WebSocket.OPEN)) return;
+            stopWsWatchdog(); clearMainWsTimers();
+            clearTimeout(wsReconnectTimer); wsReconnectTimer = null;
+            if (ws) { const stale = ws; ws = null; try { stale.onclose = null; stale.onerror = null; stale.onmessage = null; stale.close(); } catch (e) { /* noop */ } }
+            setWsState('connecting'); lastWsMessageAt = Date.now();
             let sock = null;
             try { sock = new WebSocket(WS_ENDPOINT); } catch (e) { scheduleWsReconnect(); return; }
             ws = sock;
+            wsConnectTimer = setTimeout(function () {
+                if (ws !== sock || sock.readyState !== WebSocket.CONNECTING) return;
+                ws = null; clearMainWsTimers(); stopWsWatchdog();
+                try { sock.onclose = null; sock.onerror = null; sock.onmessage = null; sock.close(); } catch (e) { /* noop */ }
+                pushMonitorLog('WebSocket接続が時間内に完了しないため、再接続します'); scheduleWsReconnect();
+            }, WS_CONNECT_TIMEOUT_MS);
             sock.onopen = function () {
                 if (ws !== sock) return;
-                const wasReconnect = wsReconnectAttempt > 0;
-                wsReconnectAttempt = 0;
-                lastWsMessageAt = Date.now();
-                setWsState('open');
-                startWsWatchdog();
-                triggerUpdateFlash();
-                if (wasReconnect) {
-                    pushMonitorLog('リアルタイム受信に再接続しました。抜けた分を取得します');
-                }
-                backfillFromHttp(); // 接続のたびに最新状態をHTTPで即時補完
+                clearTimeout(wsConnectTimer); wsConnectTimer = null; clearTimeout(wsStableTimer);
+                lastWsMessageAt = Date.now(); setWsState('open'); startWsWatchdog(); triggerUpdateFlash();
+                wsStableTimer = setTimeout(function () { if (ws === sock && sock.readyState === WebSocket.OPEN) wsReconnectAttempt = 0; }, WS_STABLE_RESET_MS);
+                backfillFromHttp();
             };
-            sock.onmessage = function (ev) {
-                if (ws !== sock) return;
-                lastWsMessageAt = Date.now();
-                handleWsRaw(ev.data);
-            };
-            sock.onerror = function () {
-                // onclose が後続で発火するため、ここでは状態のみ更新
-                if (ws === sock && wsState === 'open') setWsState('reconnecting');
-            };
+            sock.onmessage = function (ev) { if (ws !== sock) return; lastWsMessageAt = Date.now(); handleWsRaw(ev.data); };
+            sock.onerror = function () { if (ws === sock && wsState === 'open') setWsState('reconnecting'); };
             sock.onclose = function () {
                 if (ws !== sock) return;
-                ws = null;
-                stopWsWatchdog();
-                if (currentMode === 'ws') scheduleWsReconnect();
+                ws = null; clearMainWsTimers(); stopWsWatchdog();
+                if (currentMode === 'ws' && navigator.onLine) scheduleWsReconnect(); else setWsState('idle');
             };
         }
         function scheduleWsReconnect() {
             if (currentMode !== 'ws') { setWsState('idle'); return; }
-            wsReconnectAttempt = wsReconnectAttempt + 1;
-            if (wsReconnectAttempt >= 5) {
-                fallbackToHttpPolling();
-                return;
-            }
+            if (!navigator.onLine) { setWsState('idle'); return; }
+            if (wsReconnectTimer) return;
+            wsReconnectAttempt++;
+            if (wsReconnectAttempt >= 5) { fallbackToHttpPolling(); return; }
             const backoff = Math.min(30000, 1000 * Math.pow(2, Math.min(wsReconnectAttempt - 1, 5)));
-            const delay = backoff + Math.floor(Math.random() * 400);
+            const delay = backoff + Math.floor(Math.random() * 600);
             setWsState('reconnecting');
-            clearTimeout(wsReconnectTimer);
-            wsReconnectTimer = setTimeout(startRealtimeWs, delay);
-            if (wsReconnectAttempt === 3) {
-                pushMonitorLog('受信が不安定です。自動で再接続しています…');
-            }
+            wsReconnectTimer = setTimeout(function () { wsReconnectTimer = null; startRealtimeWs(); }, delay);
+            if (wsReconnectAttempt === 3) pushMonitorLog('WebSocketが短時間で切断されています。再接続を続けます');
         }
 
         // WSが接続できない環境（iframe/社内LAN/一部モバイル回線など）ではHTTP 15秒ポーリングへ自動退避し、
-        // 5分おきに内部プローブでWS復旧を確認して、復旧次第WS監視へ自動復帰する
+        // 60秒おきに内部プローブでWS復旧を確認して、復旧次第WS監視へ自動復帰する
         function fallbackToHttpPolling() {
             if (currentMode !== 'ws') return;
             currentMode = 'poll';
+            wsAutoFallback = true;
             currentIntervalMs = 15000;
             stopWsReconcileLoop();
-            clearTimeout(wsReconnectTimer);
+            clearTimeout(wsReconnectTimer); clearMainWsTimers(); stopWsWatchdog();
             if (ws) {
                 const stale = ws;
                 ws = null;
@@ -5064,34 +5218,38 @@
             const select = document.getElementById('autoUpdateSelect');
             if (select) select.value = '15000';
             setWsState('failed');
-            pushMonitorLog('リアルタイム受信ができないため、15秒ごとの取得に切り替えました。5分おきに再接続を試します。');
+            pushMonitorLog('リアルタイム受信ができないため、15秒ごとの取得に切り替えました。60秒ごとに再接続を試します。');
             fetchRealTimeData(false);
             startWsProbeLoop();
             updateCountdownUI(getAccurateJSTDate());
         }
         function startWsProbeLoop() {
             clearInterval(wsProbeTimer);
-            wsProbeTimer = setInterval(probeWsUpgrade, 5 * 60 * 1000);
+            wsProbeTimer = setInterval(probeWsUpgrade, 60 * 1000);
         }
         function probeWsUpgrade() {
-            if (currentMode !== 'poll') { clearInterval(wsProbeTimer); wsProbeTimer = null; return; }
+            if (!navigator.onLine) return;
+            if (currentMode !== 'poll' || !wsAutoFallback) { clearInterval(wsProbeTimer); wsProbeTimer = null; return; }
+            if (wsProbeInFlight) return;
             let probe = null;
             try { probe = new WebSocket(WS_ENDPOINT); } catch (e) { return; }
+            wsProbeInFlight = true;
             let settled = false;
             let tid = null;
             const finish = function (upgrade) {
                 if (settled) return;
                 settled = true;
+                wsProbeInFlight = false;
                 if (tid !== null) clearTimeout(tid);
                 try { probe.onclose = null; probe.onmessage = null; probe.onopen = null; probe.onerror = null; probe.close(); } catch (e) { /* noop */ }
-                if (upgrade && currentMode === 'poll') {
+                if (upgrade && currentMode === 'poll' && wsAutoFallback) {
                     clearInterval(wsProbeTimer);
                     wsProbeTimer = null;
                     pushMonitorLog('リアルタイム受信が復旧しました。自動で元に戻します');
                     changeUpdateInterval('auto');
                 }
             };
-            tid = setTimeout(function () { finish(false); }, 4000);
+            tid = setTimeout(function () { finish(false); }, 6000);
             probe.onopen = function () { finish(true); };
             probe.onerror = function () { finish(false); };
             probe.onclose = function () { finish(false); };
@@ -5104,7 +5262,7 @@
         function startWsReconcileLoop() {
             stopWsReconcileLoop();
             wsReconcileTimer = setInterval(function () {
-                if (currentMode === 'ws') backfillFromHttp();
+                if (currentMode === 'ws' && navigator.onLine) backfillFromHttp();
             }, WS_RECONCILE_MS);
         }
         function stopWsReconcileLoop() {
@@ -5114,6 +5272,7 @@
         function stopRealtimeWs() {
             currentMode = 'poll';
             clearTimeout(wsReconnectTimer);
+            clearMainWsTimers();
             clearInterval(wsProbeTimer);
             wsProbeTimer = null;
             stopWsReconcileLoop();
@@ -5143,7 +5302,7 @@
                 .catch(function () { return []; });
         }
         function backfillFromHttp() {
-            fetchJsonQuiet(HTTP_HISTORY + '?codes=551&limit=30').then(function (rows) {
+            fetchJsonQuiet(HTTP_HISTORY + '?codes=551&limit=60').then(function (rows) {
                 (rows || []).forEach(mergeLiveReport);
                 processLiveDataFromStore(false, false);
             });
@@ -5310,6 +5469,8 @@
         let wolfxEewJsonTimer = null;
         let wolfxEewRetry = 0;
         let wolfxEewRetryTimer = null;
+        let wolfxEewConnectTimer = null;
+        let wolfxEewStableTimer = null;
         let wolfxEewLastKey = '';
         let wolfxWarnedEventIds = [];   // Wolfxで警報まで受けた地震（P2Pの556と二重にならないように）
         let wolfxEewRecent = [];        // Wolfxで受けた速報（地震情報との照合用）
@@ -5511,46 +5672,56 @@
             }
             return hit;
         }
+        function scheduleWolfxEewRetry() {
+            if (navigator.onLine === false) return;
+            clearTimeout(wolfxEewRetryTimer);
+            const wait = Math.min(30000, 3000 * Math.pow(2, Math.min(wolfxEewRetry, 4))) + Math.floor(Math.random() * 700);
+            wolfxEewRetry++;
+            wolfxEewRetryTimer = setTimeout(function () { wolfxEewRetryTimer = null; startWolfxEew(); }, wait);
+        }
         function startWolfxEew() {
+            if (navigator.onLine === false) return;
+            if (wolfxEewWs && (wolfxEewWs.readyState === WebSocket.CONNECTING || wolfxEewWs.readyState === WebSocket.OPEN)) return;
             stopWolfxEew(true);
-            if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
-            try {
-                wolfxEewWs = new WebSocket(WOLFX_EEW_WS);
-            } catch (e) {
-                wolfxEewWs = null;
-                startWolfxEewJsonPoll();
-                return;
-            }
-            wolfxEewWs.onopen = function () {
-                wolfxEewRetry = 0;
+            let sock = null;
+            try { sock = new WebSocket(WOLFX_EEW_WS); }
+            catch (e) { wolfxEewWs = null; startWolfxEewJsonPoll(); scheduleWolfxEewRetry(); return; }
+            wolfxEewWs = sock;
+            wolfxEewConnectTimer = setTimeout(function () {
+                if (wolfxEewWs !== sock || sock.readyState !== WebSocket.CONNECTING) return;
+                wolfxEewWs = null; clearTimeout(wolfxEewConnectTimer); wolfxEewConnectTimer = null;
+                try { sock.onclose = null; sock.onerror = null; sock.onmessage = null; sock.close(); } catch (e) { /* noop */ }
+                startWolfxEewJsonPoll(); scheduleWolfxEewRetry();
+            }, 12000);
+            sock.onopen = function () {
+                if (wolfxEewWs !== sock) return;
+                clearTimeout(wolfxEewConnectTimer); wolfxEewConnectTimer = null; clearTimeout(wolfxEewStableTimer);
+                wolfxEewStableTimer = setTimeout(function () { if (wolfxEewWs === sock && sock.readyState === WebSocket.OPEN) wolfxEewRetry = 0; }, 60000);
                 stopWolfxEewJsonPoll();
                 pushMonitorLog('緊急地震速報（予報・警報）の受信を開始しました');
-                try { wolfxEewWs.send('query_jmaeew'); } catch (e) { /* 直近の速報を要求（無ければ無視される） */ }
+                try { sock.send('query_jmaeew'); } catch (e) { /* REST照合を継続 */ }
             };
-            wolfxEewWs.onmessage = function (ev) {
-                let j = null;
-                try { j = JSON.parse(ev.data); } catch (e) { return; }
-                if (!j) return;
-                if (j.type === 'heartbeat') return;
-                if (j.type === 'pong') return;
+            sock.onmessage = function (ev) {
+                if (wolfxEewWs !== sock) return;
+                let j = null; try { j = JSON.parse(ev.data); } catch (e) { return; }
+                if (!j || j.type === 'heartbeat' || j.type === 'pong') return;
                 if (Array.isArray(j.jma_eew)) { j.jma_eew.forEach(handleWolfxEew); return; }
                 if (j.jma_eew && typeof j.jma_eew === 'object') { handleWolfxEew(j.jma_eew); return; }
                 handleWolfxEew(j);
             };
-            wolfxEewWs.onerror = function () { /* onclose で再接続 */ };
-            wolfxEewWs.onclose = function () {
+            sock.onerror = function () { /* oncloseが再接続を担当 */ };
+            sock.onclose = function () {
+                if (wolfxEewWs !== sock) return;
                 wolfxEewWs = null;
-                // 切れたらRESTのポーリングに切り替え、指数バックオフでWSへ戻る
-                startWolfxEewJsonPoll();
-                const wait = Math.min(30000, 3000 * Math.pow(2, Math.min(wolfxEewRetry, 4)));
-                wolfxEewRetry = wolfxEewRetry + 1;
-                clearTimeout(wolfxEewRetryTimer);
-                wolfxEewRetryTimer = setTimeout(startWolfxEew, wait);
+                clearTimeout(wolfxEewConnectTimer); wolfxEewConnectTimer = null;
+                clearTimeout(wolfxEewStableTimer); wolfxEewStableTimer = null;
+                startWolfxEewJsonPoll(); scheduleWolfxEewRetry();
             };
         }
         function stopWolfxEew(keepJsonPoll) {
-            clearTimeout(wolfxEewRetryTimer);
-            wolfxEewRetryTimer = null;
+            clearTimeout(wolfxEewRetryTimer); wolfxEewRetryTimer = null;
+            clearTimeout(wolfxEewConnectTimer); wolfxEewConnectTimer = null;
+            clearTimeout(wolfxEewStableTimer); wolfxEewStableTimer = null;
             if (wolfxEewWs) {
                 const w = wolfxEewWs;
                 wolfxEewWs = null;
@@ -6178,34 +6349,48 @@
             if (!badge || !summary || !list) return;
 
             const now = getAccurateJSTDate();
+            const status = tsunamiState ? String(tsunamiState.status || '') : 'uninitialized';
+            const areas = tsunamiState && Array.isArray(tsunamiState.areas) ? tsunamiState.areas : [];
             if (updated) {
                 updated.textContent = tsunamiState && tsunamiState.time
-                    ? ('発表/更新: ' + formatTime(parseJstTime(tsunamiState.time), false))
-                    : '最終更新 ' + String(now.getUTCHours()).padStart(2, '0') + ':' + String(now.getUTCMinutes()).padStart(2, '0') + ':' + String(now.getUTCSeconds()).padStart(2, '0');
+                    ? ((status === 'expired' ? '前回発表: ' : '発表/更新: ') + formatTime(parseJstTime(tsunamiState.time), false))
+                    : '最新状態 未取得';
             }
 
-            if (tsunamiState && (tsunamiState.status === 'expired' || tsunamiState.status === 'unknown' || tsunamiState.status === 'uninitialized')) {
-                badge.textContent = tsunamiState.status === 'expired' ? '前回情報期限切れ' : '状態確認中';
+            if (status === 'expired') {
+                badge.textContent = '前回情報期限切れ';
                 badge.className = 'text-[9px] sm:text-[10px] font-extrabold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40';
-                summary.textContent = tsunamiState.status === 'expired'
-                    ? '前回の津波情報は有効期限を過ぎています。これは現在の津波警報・注意報の有無を示すものではありません。最新の公式情報を確認してください。'
-                    : '津波情報の状態を確認できません。現在の津波警報・注意報の有無は不明です。最新の公式情報を確認してください。';
+                summary.textContent = '前回の津波情報は有効期限を過ぎています。これは現在の津波警報・注意報の有無を示すものではありません。最新の公式情報を確認してください。';
                 summary.classList.remove('hidden'); list.classList.add('hidden'); list.innerHTML = '';
                 if (stateValue) { stateValue.textContent = '要確認'; stateValue.className = 'text-amber-300 font-bold'; }
                 if (stateBadge) stateBadge.title = summary.textContent;
                 return;
             }
-            if (!tsunamiState || tsunamiState.cancelled || tsunamiState.status === 'cleared' || tsunamiState.status === 'none_reported' || tsunamiState.areas.length === 0) {
-                badge.textContent = '発表なし';
-                badge.className = 'text-[9px] sm:text-[10px] font-extrabold px-2 py-0.5 rounded bg-slate-700 text-slate-400 border border-slate-600';
-                summary.textContent = tsunamiState && (tsunamiState.cancelled || tsunamiState.status === 'cleared')
-                    ? '津波警報・注意報は解除されました。'
-                    : '津波警報・津波注意報の発表はありません。';
-                summary.classList.remove('hidden');
-                list.classList.add('hidden');
-                list.innerHTML = '';
-                if (stateValue) { stateValue.textContent = 'なし'; stateValue.className = 'text-slate-400 font-bold'; }
-                if (stateBadge) stateBadge.title = '津波の発表はありません';
+            if (status === 'unknown' || status === 'uninitialized' || !tsunamiState || (status === 'none_reported' && tsunamiState.source !== 'Wolfx Open API') || (areas.length === 0 && !['cleared','none_reported'].includes(status))) {
+                badge.textContent = status === 'uninitialized' || !tsunamiState ? '状態確認中' : '状態不明';
+                badge.className = 'text-[9px] sm:text-[10px] font-extrabold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40';
+                summary.textContent = '現在の津波警報・注意報の有無を確認できていません。最新の公式情報を確認してください。';
+                summary.classList.remove('hidden'); list.classList.add('hidden'); list.innerHTML = '';
+                if (stateValue) { stateValue.textContent = '状態不明'; stateValue.className = 'text-amber-300 font-bold'; }
+                if (stateBadge) stateBadge.title = summary.textContent;
+                return;
+            }
+            if (status === 'cleared' || tsunamiState.cancelled) {
+                badge.textContent = '解除';
+                badge.className = 'text-[9px] sm:text-[10px] font-extrabold px-2 py-0.5 rounded bg-slate-700 text-slate-300 border border-slate-600';
+                summary.textContent = '津波警報・注意報の解除情報を受信しました。';
+                summary.classList.remove('hidden'); list.classList.add('hidden'); list.innerHTML = '';
+                if (stateValue) { stateValue.textContent = '解除'; stateValue.className = 'text-slate-300 font-bold'; }
+                if (stateBadge) stateBadge.title = summary.textContent;
+                return;
+            }
+            if (status === 'none_reported' && tsunamiState.source === 'Wolfx Open API') {
+                badge.textContent = '発表なし（確認済）';
+                badge.className = 'text-[9px] sm:text-[10px] font-extrabold px-2 py-0.5 rounded bg-slate-700 text-slate-300 border border-slate-600';
+                summary.textContent = '最新の津波情報では、津波警報・注意報の発表はありません。';
+                summary.classList.remove('hidden'); list.classList.add('hidden'); list.innerHTML = '';
+                if (stateValue) { stateValue.textContent = '発表なし'; stateValue.className = 'text-slate-300 font-bold'; }
+                if (stateBadge) stateBadge.title = summary.textContent;
                 return;
             }
             const topGrade = TSUNAMI_GRADE[tsunamiState.areas[0].grade] || TSUNAMI_GRADE.Unknown;
@@ -6337,8 +6522,9 @@
             if (payload.md5 && payload.md5 === wolfxDetailLastMd5) return;
             if (payload.md5) wolfxDetailLastMd5 = payload.md5;
             let changed = false;
-            // 最新30イベントを対象に、詳細震度を優先。VXSE61は別枠で精査震源として保持。
-            payload.events.slice(0,30).forEach(function(event) {
+            const pendingRevisionLogs = [];
+            // 保持対象の最新60イベントを確認。VXSE61は別枠で精査震源として保持。
+            payload.events.slice(0,LIVE_EVENT_RETAIN_LIMIT).forEach(function(event) {
                 if (!event || event.status !== 'reported' || event.completeness !== 'complete') return;
                 const reports = (event.reports || []).filter(r=>r && ['issued','corrected'].includes(r.status));
                 const details = reports.filter(r=>['VXSE51','VXSE52','VXSE53'].includes(r.product));
@@ -6347,9 +6533,18 @@
                 const selected = details[0];
                 if (selected) { const item=reportToWolfx551(event,selected); if(item){mergeLiveReport(item);changed=true;} }
                 const revision = reports.filter(r=>r.product==='VXSE61').sort((a,b)=>String(b.time||'').localeCompare(String(a.time||'')))[0];
-                if (revision) { const item=reportToWolfx551(event,revision); if(item){mergeLiveReport(item);changed=true;} }
+                if (revision) {
+                    const item=reportToWolfx551(event,revision);
+                    if(item){
+                        mergeLiveReport(item); changed=true;
+                        pendingRevisionLogs.push({eventId:event.eventId,time:item.issue.time,hypocenter:item.earthquake.hypocenter});
+                    }
+                }
             });
             if (changed) processLiveDataFromStore(false, false);
+            pendingRevisionLogs.forEach(function (revision) {
+                logHypocenterRevisionOnce(revision.eventId, revision.time, revision.hypocenter);
+            });
         }
         function fetchWolfxEqDetail() {
             if (wolfxDetailBusy || !navigator.onLine || Date.now()-wolfxDetailLastRequestAt<60000) return;
@@ -6410,17 +6605,20 @@
             const query=isList?'query_jmaeqlist':'query_jmatsunami';
             const holder=isList?{get ws(){return wolfxEqlistWs;},set ws(v){wolfxEqlistWs=v;},get retry(){return wolfxEqlistRetry;},set retry(v){wolfxEqlistRetry=v;},get timer(){return wolfxEqlistRetryTimer;},set timer(v){wolfxEqlistRetryTimer=v;}}:{get ws(){return wolfxTsunamiWs;},set ws(v){wolfxTsunamiWs=v;},get retry(){return wolfxTsunamiRetry;},set retry(v){wolfxTsunamiRetry=v;},get timer(){return wolfxTsunamiRetryTimer;},set timer(v){wolfxTsunamiRetryTimer=v;}};
             if (!navigator.onLine) return;
+            if (holder.ws && (holder.ws.readyState===WebSocket.CONNECTING || holder.ws.readyState===WebSocket.OPEN)) return;
             if (holder.ws) {try{holder.ws.onclose=null;holder.ws.close();}catch(e){} holder.ws=null;}
             let sock=null; try{sock=new WebSocket(url);}catch(e){scheduleWolfxAuxRetry(kind,holder);return;}
             holder.ws=sock;
-            sock.onopen=function(){if(holder.ws!==sock)return;holder.retry=0;try{sock.send(query);}catch(e){};if(isList){clearInterval(wolfxEqlistPollTimer);wolfxEqlistPollTimer=null;} };
+            sock._connectTimer=setTimeout(function(){if(holder.ws!==sock||sock.readyState!==WebSocket.CONNECTING)return;holder.ws=null;try{sock.onclose=null;sock.close();}catch(e){};if(isList&&!wolfxEqlistPollTimer){const tick=function(){jmaXhr(WOLFX_EQLIST_JSON).then(function(t){let d=null;try{d=JSON.parse(t);}catch(e){return;}handleWolfxEqlist(d);}).catch(function(){});};tick();wolfxEqlistPollTimer=setInterval(tick,60000);}scheduleWolfxAuxRetry(kind,holder);},12000);
+            sock.onopen=function(){if(holder.ws!==sock)return;clearTimeout(sock._connectTimer);sock._stableTimer=setTimeout(function(){if(holder.ws===sock&&sock.readyState===WebSocket.OPEN)holder.retry=0;},60000);try{sock.send(query);}catch(e){};if(isList){clearInterval(wolfxEqlistPollTimer);wolfxEqlistPollTimer=null;} };
             sock.onmessage=function(ev){if(holder.ws!==sock)return;let j=null;try{j=JSON.parse(ev.data);}catch(e){return;}if(!j||j.type==='heartbeat'||j.type==='pong')return;if(isList){if(j.type==='jma_eqlist'||j.jma_eqlist)handleWolfxEqlist(j);}else{if(j.type==='jma_tsunami'||j.status)wolfxTsunamiTo552(j.jma_tsunami||j);}};
             sock.onerror=function(){};
-            sock.onclose=function(){if(holder.ws!==sock)return;holder.ws=null;if(isList&&!wolfxEqlistPollTimer){const tick=function(){jmaXhr(WOLFX_EQLIST_JSON).then(function(t){let d=null;try{d=JSON.parse(t);}catch(e){return;}handleWolfxEqlist(d);}).catch(function(){});};tick();wolfxEqlistPollTimer=setInterval(tick,60000);}scheduleWolfxAuxRetry(kind,holder);};
+            sock.onclose=function(){if(holder.ws!==sock)return;holder.ws=null;clearTimeout(sock._connectTimer);clearTimeout(sock._stableTimer);if(isList&&!wolfxEqlistPollTimer){const tick=function(){jmaXhr(WOLFX_EQLIST_JSON).then(function(t){let d=null;try{d=JSON.parse(t);}catch(e){return;}handleWolfxEqlist(d);}).catch(function(){});};tick();wolfxEqlistPollTimer=setInterval(tick,60000);}scheduleWolfxAuxRetry(kind,holder);};
         }
         function scheduleWolfxAuxRetry(kind,holder){
-            clearTimeout(holder.timer); const wait=Math.min(30000,3000*Math.pow(2,Math.min(holder.retry,4))); holder.retry++;
-            holder.timer=setTimeout(function(){startWolfxAuxSocket(kind);},wait);
+            if(!navigator.onLine)return;
+            clearTimeout(holder.timer); const wait=Math.min(30000,3000*Math.pow(2,Math.min(holder.retry,4)))+Math.floor(Math.random()*700); holder.retry++;
+            holder.timer=setTimeout(function(){holder.timer=null;startWolfxAuxSocket(kind);},wait);
         }
         function startWolfxDataFeeds(){
             startWolfxAuxSocket('eqlist'); startWolfxAuxSocket('tsunami');
@@ -6675,5 +6873,5 @@
             });
         }
     </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6de98196e8435b1',t:'MTc5NzkzNjkyNQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6de98196e8435b1',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6f4aca2fc76b55a',t:'MTc5ODE2ODQ1Mw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6f4aca2fc76b55a',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
