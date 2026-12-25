@@ -14,11 +14,11 @@
 | Wolfx地震詳細 JSON `https://api.wolfx.jp/jma_earthquake_detail.json` | 地震イベントIDに結びつくVXSE51/52/53/61・震度・震源要素の補完 | 起動後および原則5分ごと。最短リクエスト間隔は60秒 |
 | P2P地震情報 WebSocket `wss://api.p2pquake.net/v2/ws` | code 551/552/554/555/556/561/9611等のリアルタイム受信 | 常時接続。553ハンドラーはあるが、P2Pは予報本体553を配信しない前提 |
 | P2P履歴 `https://api.p2pquake.net/v2/history?codes=551&limit=60` | 地震一覧の取得・WS欠損補完 | 自動HTTP監視では選択した15/30/60秒。WS監視中は15秒ごとに照合 |
-| P2P履歴 `.../history?codes=552&limit=2` | 津波電文の補完 | WS接続時・15秒照合時などに取得 |
-| P2P履歴 `.../history?codes=554&limit=20`／`.../history?codes=556&limit=6` | EEW検知・警報の補完と地震情報との相関 | WS接続時・15秒照合時などに取得 |
+| P2P履歴 `https://api.p2pquake.net/v2/history?codes=552&limit=2` | 津波電文の補完 | WS接続時・15秒照合時などに取得 |
+| P2P履歴 `https://api.p2pquake.net/v2/history?codes=554&limit=20`／`https://api.p2pquake.net/v2/history?codes=556&limit=6` | EEW検知・警報の補完と地震情報との相関 | WS接続時・15秒照合時などに取得 |
 | P2P地震API `https://api.p2pquake.net/v2/jma/quake?limit=60` | 履歴APIが失敗した際の地震一覧フォールバック | 地震一覧HTTP取得の失敗時 |
-| 気象庁XMLフィード `https://www.data.jma.go.jp/developer/xml/feed/eqvol.xml` と `.../eqvol_l.xml` | 地震情報／EEW XMLの一次資料とVXSE61震源要素更新の発見。フィード内の個別XMLリンクも取得 | フィードを20秒間隔で確認。気象庁側キャッシュ等により発表からの反映は遅れる場合がある |
-| 気象庁EEW発表一覧 `https://www.data.jma.go.jp/eew/data/nc/fc_hist/index.html`／`.../pub_hist/index.html` | 予報・警報の発表実績を照合し、電文取りこぼし時に補完 | 起動時、約60秒ごと、地震検知後の追加取得 |
+| 気象庁XMLフィード `https://www.data.jma.go.jp/developer/xml/feed/eqvol.xml`／`https://www.data.jma.go.jp/developer/xml/feed/eqvol_l.xml` | 地震情報／EEW XMLの一次資料とVXSE61震源要素更新の発見。フィード内の個別XMLリンクも取得 | フィードを20秒間隔で確認。気象庁側キャッシュ等により発表からの反映は遅れる場合がある |
+| 気象庁EEW発表一覧 `https://www.data.jma.go.jp/eew/data/nc/fc_hist/index.html`／`https://www.data.jma.go.jp/eew/data/nc/pub_hist/index.html` | 予報・警報の発表実績を照合し、電文取りこぼし時に補完 | 起動時、約60秒ごと、地震検知後の追加取得 |
 | WebNTP `https://webntp.shogo82148.com/json` | 時刻APIを使った日本時間の補正 | 起動時および約60秒ごと。失敗時はTimeAPI.ioへ |
 | TimeAPI.io `https://timeapi.io/api/Time/current/zone?timeZone=Asia/Tokyo` | WebNTP失敗時の時刻補正 | WebNTPが失敗した場合 |
 
