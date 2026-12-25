@@ -356,7 +356,7 @@
                         <span class="text-[9px] sm:text-[11px] text-slate-400 font-bold block mb-0.5">震源位置 (緯度/経度)</span>
                         <span id="detailCoords" class="font-semibold text-sky-300 text-xs sm:text-sm leading-snug block">---</span>
                     </div>
-                    <div class="col-span-2 sm:col-span-1 min-w-0">
+                    <div class="min-w-0">
                         <span class="text-[9px] sm:text-[11px] text-slate-400 font-bold block mb-0.5">この地震の緊急地震速報</span>
                         <span id="detailEew" class="font-bold text-xs sm:text-sm leading-snug block">---</span>
                         <span id="detailEewNote" class="hidden mt-1 text-[9px] sm:text-[10px] text-slate-400 leading-snug block"></span>
@@ -365,7 +365,7 @@
                             <a href="https://www.data.jma.go.jp/eew/data/nc/pub_hist/index.html" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2">警報一覧 ↗</a>
                         </div>
                     </div>
-                    <div class="col-span-2 sm:col-span-1 min-w-0">
+                    <div class="min-w-0">
                         <span class="text-[9px] sm:text-[11px] text-slate-400 font-bold block mb-0.5">津波情報</span>
                         <span id="detailTsunami" class="font-semibold text-slate-200 text-xs sm:text-sm leading-snug block">---</span>
                     </div>
@@ -551,7 +551,7 @@
                             <span class="text-[10px] text-emerald-400 font-mono font-bold">LATEST</span>
                         </div>
                         <ul class="space-y-1.5 list-disc list-inside text-xs text-slate-300">
-                            <li>PCは地震詳細の震源・EEW・津波欄を広く再配置し、スマートフォンでも本文・通知・カードの長文が画面幅に合わせて読みやすく折り返すよう調整しました。</li>
+                            <li>PCでは震源・EEW・津波欄を広めに配置し、狭いウィンドウではEEWと津波欄を左右に並べます。長文も画面幅に合わせて折り返します。</li>
                             <li>WebSocketの接続タイムアウト、短時間切断を数える安定接続判定、再接続バックオフの改善、オフライン時の再試行停止とオンライン復帰時の即時再接続を追加しました。連続失敗時はHTTP監視へ退避し、復旧確認を従来より短い間隔で行います。</li>
                             <li>津波情報を「発表中・解除・発表なし（Wolfxで確認済み）・状態不明・前回情報期限切れ」に分け、未確認を「発表なし」と誤認しないようにしました。</li>
                             <li>気象庁の地震・津波・EEW予報・警報の公式情報一覧へ移動できるリンクを追加しました。</li>
@@ -6873,5 +6873,5 @@
             });
         }
     </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6f4aca2fc76b55a',t:'MTc5ODE2ODQ1Mw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6f4aca2fc76b55a',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</body>
 </html>
