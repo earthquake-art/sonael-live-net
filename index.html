@@ -553,6 +553,8 @@
                         <ul class="space-y-1.5 list-disc list-inside text-xs text-slate-300">
                             <li>PCでは震源・EEW・津波欄を広めに配置し、狭いウィンドウではEEWと津波欄を左右に並べます。長文も画面幅に合わせて折り返します。</li>
                             <li>WebSocketの接続タイムアウト、短時間切断を数える安定接続判定、再接続バックオフの改善、オフライン時の再試行停止とオンライン復帰時の即時再接続を追加しました。連続失敗時はHTTP監視へ退避し、復旧確認を従来より短い間隔で行います。</li>
+                            <li>検索結果が0件の場合、検索対象の保持件数と、さらに古い地震は対象外の場合があることを案内します。</li>
+                            <li>VXSE61の監視ログをクリックすると対象地震の詳細へ移動し、保持範囲外になった場合はその旨を表示します。</li>
                             <li>津波情報を「発表中・解除・発表なし（Wolfxで確認済み）・状態不明・前回情報期限切れ」に分け、未確認を「発表なし」と誤認しないようにしました。</li>
                             <li>気象庁の地震・津波・EEW予報・警報の公式情報一覧へ移動できるリンクを追加しました。</li>
                             <li>選択中の地震に対するEEWの発表実績と、現在発表中のEEW状態を見出しで区別。最終受信から3分以上またはオフライン時は鮮度注意を表示します。</li>
@@ -3675,6 +3677,10 @@
             let html = "";
             let matchCount = 0;
             let renderedCount = 0;
+            let retainedRealtimeCount = 0;
+            for (let ri = 0; ri < combinedData.length; ri = ri + 1) {
+                if (!combinedData[ri].isHistorical) retainedRealtimeCount = retainedRealtimeCount + 1;
+            }
 
             // v4.4: 余震・前震は本震カードの下にまとめて表示するため、単独では並べない
             const childIds = {};
@@ -3777,7 +3783,13 @@
                 html += '<button type="button" onclick="showMoreRealtime()" class="w-full mt-2 py-2 rounded-lg border border-slate-600 bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">もっと見る（残り' + (matchCount - renderedCount) + '件）</button>';
             }
             if (matchCount === 0) {
-                listEl.innerHTML = '<div class="p-4 text-center text-slate-500 text-xs sm:text-sm">該当する地震は見つかりませんでした。</div>';
+                let emptyMessage = '該当する過去記録はありません。';
+                if (currentListMode === 'realtime' && keyword) {
+                    emptyMessage = '該当する地震は、保持中の' + retainedRealtimeCount + '件（最大' + LIVE_EVENT_RETAIN_LIMIT + '件）の中にはありません。さらに古い地震は検索範囲外の可能性があります。';
+                } else if (currentListMode === 'realtime') {
+                    emptyMessage = '現在、取得できたリアルタイム地震情報はありません。';
+                }
+                listEl.innerHTML = '<div class="p-4 text-center text-slate-500 text-xs sm:text-sm leading-relaxed">' + emptyMessage + '</div>';
             } else {
                 listEl.innerHTML = html;
             }
@@ -4491,10 +4503,18 @@
             hypocenterRevisionLogKeys.add(key);
             if (hypocenterRevisionLogKeys.size > 300) hypocenterRevisionLogKeys.delete(hypocenterRevisionLogKeys.values().next().value);
             const mag = Number(hypocenter.magnitude), depth = Number(hypocenter.depth);
+            const targetId = matchingEvent.id;
             pushMonitorLog('震源要素を更新（精査値）：' + (hypocenter.name || '震源名不明')
                 + (Number.isFinite(mag) && mag >= 0 ? ' M' + mag.toFixed(1) : '')
                 + (Number.isFinite(depth) && depth >= 0 ? ' 深さ' + depth + 'km' : ''), function () {
-                    selectEarthquake(matchingEvent.id, false);
+                    const stillRetained = (combinedData || []).some(function (item) { return item.id === targetId; });
+                    if (!stillRetained) {
+                        pushMonitorLog('対象の地震は一覧の保持範囲外になったため開けません');
+                        return;
+                    }
+                    selectEarthquake(targetId, false);
+                    const details = document.getElementById('detailsSection');
+                    if (details && window.innerWidth >= 1024) details.scrollTo({ top: 0, behavior: 'smooth' });
                 });
         }
 
@@ -6873,5 +6893,5 @@
             });
         }
     </script>
-</body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6f857020b9b35b1',t:'MTc5ODIwNjg4OQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6f857020b9b35b1',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
