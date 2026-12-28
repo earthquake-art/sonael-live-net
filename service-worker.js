@@ -1,8 +1,7 @@
-/* ソナエール・ライブ PWA shell cache. Live API responses are intentionally never cached. */
-const CACHE_NAME = 'sonaeru-shell-v7.3';
+/* Production PWA shell. Replay-mode test assets are isolated under experimental/replay-mode/. */
+const CACHE_NAME = 'sonaeru-shell-v7.5-r17';
 const APP_SHELL = [
-  './', './index.html', './manifest.webmanifest',
-  './icons/icon-192.png', './icons/icon-512.png'
+  './', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'
 ];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
@@ -14,7 +13,6 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
-  // Other origins include the live earthquake/tsunami APIs; always use the network and do not cache them.
   if (url.origin !== self.location.origin) return;
   if (request.mode === 'navigate') {
     event.respondWith(fetch(request).then(response => {
