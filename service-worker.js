@@ -1,5 +1,5 @@
 /* Production PWA shell. Replay-mode test assets are isolated under experimental/replay-mode/. */
-const CACHE_NAME = 'sonaeru-shell-v7.5-r17';
+const CACHE_NAME = 'sonaeru-shell-v7.5-r18';
 const APP_SHELL = [
   './', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'
 ];
