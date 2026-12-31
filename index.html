@@ -214,6 +214,17 @@
         .aft-other { background:#475569; color:#e2e8f0; }
 
 
+        .new-year-countdown {
+            flex: 0 0 auto; display:flex; align-items:center; justify-content:center; gap:8px;
+            padding:7px 12px; border-bottom:1px solid rgba(251,191,36,.55);
+            background:linear-gradient(90deg,#3b0764 0%,#7e22ce 48%,#9a3412 100%);
+            color:#fff; text-align:center; font-size:clamp(12px,2.5vw,16px); font-weight:900;
+            letter-spacing:.025em; text-shadow:0 1px 3px rgba(0,0,0,.55);
+        }
+        .new-year-countdown.hidden { display:none; }
+        .new-year-countdown-icon { font-size:1.2em; }
+        @media (max-width:380px) { .new-year-countdown { padding:6px 8px; gap:5px; } }
+
         /* v7.5: 日本語・長い英数字をスマートフォン幅でも読み切れるように折り返す */
         #mainContainer, #mainContainer > *, #infoModal .max-w-4xl { min-width:0; }
         #mainContainer p, #mainContainer li, #infoModal p, #infoModal li,
@@ -304,6 +315,10 @@
     </div>
     <!-- ▲▲▲ v1.3 常時表示モニターバー ▲▲▲ -->
 
+    <div id="newYearCountdown" class="new-year-countdown hidden" role="status" aria-live="polite" aria-atomic="true">
+        <span class="new-year-countdown-icon" aria-hidden="true">🎆</span>
+        <span id="newYearCountdownText"></span>
+    </div>
 
     <main id="mainContainer" class="max-w-[1600px] mx-auto w-full flex-1 flex flex-col lg:grid lg:grid-cols-12 gap-0 lg:gap-6 overflow-y-auto lg:overflow-hidden p-2 sm:p-3 lg:p-4 pb-20 lg:pb-4">
         <div id="detailsSection" class="w-full lg:col-span-8 lg:block lg:overflow-y-auto lg:pr-2 space-y-3 sm:space-y-4">
@@ -3035,6 +3050,42 @@
             return new Date(jstMs);
         }
 
+        function getNewYearCountdownState(jst) {
+            const year = jst.getUTCFullYear();
+            const month = jst.getUTCMonth();
+            const day = jst.getUTCDate();
+            const secondsOfDay = jst.getUTCHours() * 3600 + jst.getUTCMinutes() * 60 + jst.getUTCSeconds();
+            // 12月31日はアプリ内に控えめなカウントダウンを表示。元日0時から10分は祝賀表示。
+            if (month === 0 && day === 1 && secondsOfDay < 600) {
+                return { visible:true, celebration:true, targetYear:year };
+            }
+            if (month !== 11 || day !== 31) return { visible:false };
+            const targetMs = Date.UTC(year + 1, 0, 1, 0, 0, 0);
+            const remainingSeconds = Math.max(0, Math.floor((targetMs - jst.getTime()) / 1000));
+            return {
+                visible:true, celebration:false, targetYear:year + 1,
+                hours:Math.floor(remainingSeconds / 3600),
+                minutes:Math.floor((remainingSeconds % 3600) / 60),
+                seconds:remainingSeconds % 60
+            };
+        }
+
+        function updateNewYearCountdown(jst) {
+            const banner = document.getElementById('newYearCountdown');
+            const text = document.getElementById('newYearCountdownText');
+            if (!banner || !text) return;
+            const state = getNewYearCountdownState(jst);
+            banner.classList.toggle('hidden', !state.visible);
+            if (!state.visible) return;
+            if (state.celebration) {
+                text.textContent = 'あけましておめでとうございます！ ' + state.targetYear + '年';
+            } else {
+                const pad = n => String(n).padStart(2, '0');
+                text.textContent = state.targetYear + '年まで あと '
+                    + pad(state.hours) + '時間 ' + pad(state.minutes) + '分 ' + pad(state.seconds) + '秒';
+            }
+        }
+
         function mainClockLoop() {
             const jst = getAccurateJSTDate();
             
@@ -3051,6 +3102,7 @@
             const currentSec = jst.getUTCSeconds();
             if (currentSec !== lastClockSecond) {
                 lastClockSecond = currentSec;
+                updateNewYearCountdown(jst);
                 handleSecondTick(jst, currentSec);
             }
         }
