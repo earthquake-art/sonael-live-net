@@ -3050,18 +3050,20 @@
             return new Date(jstMs);
         }
 
-        function getNewYearCountdownState(jst) {
-            const year = jst.getUTCFullYear();
-            const month = jst.getUTCMonth();
-            const day = jst.getUTCDate();
-            const secondsOfDay = jst.getUTCHours() * 3600 + jst.getUTCMinutes() * 60 + jst.getUTCSeconds();
+        // mainClockLoopでヘッダー時計に表示するものと同一のJST日時を受け取り、そこから残り時間を計算する。
+        // このDateのUTC各フィールドが画面上のJST時刻（年/月/日/時/分/秒）を表す。
+        function getNewYearCountdownState(displayClockJst) {
+            const year = displayClockJst.getUTCFullYear();
+            const month = displayClockJst.getUTCMonth();
+            const day = displayClockJst.getUTCDate();
+            const secondsOfDay = displayClockJst.getUTCHours() * 3600 + displayClockJst.getUTCMinutes() * 60 + displayClockJst.getUTCSeconds();
             // 12月31日はアプリ内に控えめなカウントダウンを表示。元日0時から10分は祝賀表示。
             if (month === 0 && day === 1 && secondsOfDay < 600) {
                 return { visible:true, celebration:true, targetYear:year };
             }
             if (month !== 11 || day !== 31) return { visible:false };
             const targetMs = Date.UTC(year + 1, 0, 1, 0, 0, 0);
-            const remainingSeconds = Math.max(0, Math.floor((targetMs - jst.getTime()) / 1000));
+            const remainingSeconds = Math.max(0, Math.floor((targetMs - displayClockJst.getTime()) / 1000));
             return {
                 visible:true, celebration:false, targetYear:year + 1,
                 hours:Math.floor(remainingSeconds / 3600),
