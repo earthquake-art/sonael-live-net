@@ -3063,7 +3063,9 @@
             }
             if (month !== 11 || day !== 31) return { visible:false };
             const targetMs = Date.UTC(year + 1, 0, 1, 0, 0, 0);
-            const remainingSeconds = Math.max(0, Math.floor((targetMs - displayClockJst.getTime()) / 1000));
+            // ヘッダー時計は秒表示（ミリ秒は非表示）なので、カウント側も同じ秒へ切り捨てて表示のズレを防ぐ。
+            const displayedClockMs = Math.floor(displayClockJst.getTime() / 1000) * 1000;
+            const remainingSeconds = Math.max(0, Math.floor((targetMs - displayedClockMs) / 1000));
             return {
                 visible:true, celebration:false, targetYear:year + 1,
                 hours:Math.floor(remainingSeconds / 3600),
